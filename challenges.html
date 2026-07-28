@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progetto GEPID — Sfide</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="mark">GEPID</span><span class="sub">Progetto</span></a>
+      <button class="nav-toggle" aria-label="Apri menu">☰</button>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="topic.html">Argomento</a>
+        <a href="methodology.html">Metodologia</a>
+        <a href="sparql.html">SPARQL</a>
+        <a href="prompts.html">Prompt e LLM</a>
+        <a href="challenges.html">Sfide</a>
+        <a href="report.html">Relazione</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Sezione · Riflessione</p>
+      <h1>Le <span class="accent">sfide</span></h1>
+      <p class="lede">Gli ostacoli incontrati durante l'indagine e come li abbiamo affrontati.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">01</span>Collegamento bene↔sito controintuitivo</h2>
+      <hr class="rule">
+      <p><strong>Problema.</strong> Partendo dal nodo-sito non si vedeva alcun reperto. Il primo tentativo di risalire dai
+      beni usava la proprietà <code>hasCulturalPropertyTimeIndexedTypedLocation</code> e restituiva zero risultati.</p>
+      <p><strong>Soluzione.</strong> Con una query mirata abbiamo scoperto che la proprietà corretta è
+      <code>a-loc:hasTimeIndexedTypedLocation</code>, e che il legame passa per un nodo intermedio
+      (<code>bene → TimeIndexedTypedLocation → atSite → Site</code>), per giunta marcato come localizzazione
+      <em>alternativa</em>. Documentare questo pattern è diventato parte del risultato.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">02</span>Frammentazione e duplicazione degli URI</h2>
+      <hr class="rule">
+      <p><strong>Problema.</strong> La stessa Domus compare con più URI (ArCo + due record MiBACT–Luoghi) e con vari
+      nodi-satellite; non era ovvio quale interrogare.</p>
+      <p><strong>Soluzione.</strong> Abbiamo usato le triple entranti e i collegamenti <code>owl:sameAs</code> per mappare
+      le tre identità e scegliere il nodo ArCo come ancora dell'analisi, trattando la frammentazione stessa come una
+      dimensione del gap.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">03</span>Rumore lessicale nella ricerca testuale</h2>
+      <hr class="rule">
+      <p><strong>Problema.</strong> La <code>regex</code> su «chirurg…» restituiva decine di biblioteche universitarie
+      («Facoltà di medicina e chirurgia»), nascondendo il segnale utile.</p>
+      <p><strong>Soluzione.</strong> Abbiamo interpretato i risultati con attenzione: l'assenza di qualsiasi <em>bene</em>
+      (e di «Eutyches») fra i match conferma — anziché smentire — che il corredo chirurgico non è nel grafo. Il rumore è
+      diventato esso stesso una prova.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">04</span>Conoscenza nascosta nel testo libero</h2>
+      <hr class="rule">
+      <p><strong>Problema.</strong> La provenienza dei reperti dalla Domus è scritta nel campo
+      <code>historicalInformation</code>, ma non è una relazione navigabile via SPARQL: una conoscenza "presente ma non
+      interrogabile".</p>
+      <p><strong>Soluzione.</strong> Abbiamo distinto chiaramente fra ricchezza descrittiva (alta) e interconnessione
+      semantica (assente), riformulando il gap come problema di <em>collegamenti mancanti</em> più che di dati mancanti —
+      ed è proprio su questo che abbiamo costruito i compiti per gli LLM.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div><strong>Progetto GEPID</strong> · Università di Bologna<br>
+      <span class="small">Tutto il codice e il materiale sono pubblicati su <a href="#">GitHub</a>.</span></div>
+      <div class="small">Sito statico realizzato per GitHub Pages.</div>
+    </div>
+  </footer>
+  <script src="main.js"></script>
+</body>
+</html>

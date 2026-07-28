@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Domus del Chirurgo — Banco di prova SPARQL</title>
+<style>
+  :root {
+    --ink:#1c1815; --paper:#f6f1e9; --paper2:#efe7da; --line:#ddd0bd;
+    --red:#9b1c1c; --red-deep:#6e1010; --gold:#b8860b; --code:#211d1a; --codefg:#f3ede3;
+    --mono:'JetBrains Mono','SFMono-Regular',Consolas,monospace;
+    --serif:'Spectral',Georgia,serif;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Spectral:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap');
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--serif); line-height:1.6;
+    background-image:radial-gradient(circle at 12% -10%, rgba(155,28,28,.07), transparent 45%); }
+  header { background:var(--red); color:#fff; border-bottom:3px solid var(--red-deep); }
+  .head-inner { max-width:980px; margin:0 auto; padding:22px 24px; }
+  header h1 { font-family:'Fraunces',Georgia,serif; font-weight:900; margin:0 0 4px; font-size:1.7rem; letter-spacing:-.5px; }
+  header p { margin:0; opacity:.9; font-size:.95rem; }
+  main { max-width:980px; margin:0 auto; padding:28px 24px 80px; }
+  .toolbar { background:#fff; border:1px solid var(--line); border-left:5px solid var(--gold); border-radius:10px;
+    padding:16px 18px; margin-bottom:26px; display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end; }
+  .toolbar .field { display:flex; flex-direction:column; gap:5px; }
+  .toolbar label { font-family:var(--mono); font-size:.68rem; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); font-weight:700; }
+  .toolbar input, .toolbar select { font-family:var(--mono); font-size:.85rem; padding:7px 10px; border:1px solid var(--line);
+    border-radius:6px; background:var(--paper); color:var(--ink); }
+  .toolbar input { min-width:340px; }
+  .toolbar .grow { flex:1; min-width:260px; }
+  .toolbar input.grow { width:100%; min-width:0; }
+  .note { font-size:.82rem; color:#6b5; color:var(--red-deep); background:var(--paper2); border-radius:8px;
+    padding:10px 14px; margin:0 0 26px; border-left:4px solid var(--red); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px 20px 18px; margin-bottom:22px;
+    box-shadow:0 2px 10px rgba(110,16,16,.05); }
+  .card-head { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:baseline; justify-content:space-between; }
+  .card h2 { font-family:'Fraunces',Georgia,serif; font-weight:600; color:var(--red-deep); font-size:1.25rem; margin:0; }
+  .desc { font-size:.92rem; color:#514a43; margin:8px 0 12px; }
+  .pills { display:flex; flex-wrap:wrap; gap:6px; }
+  .pill { font-family:var(--mono); font-size:.68rem; background:var(--red); color:#fff; border-radius:20px; padding:3px 10px; letter-spacing:.5px; }
+  textarea.q { width:100%; font-family:var(--mono); font-size:.85rem; line-height:1.55; color:var(--codefg);
+    background:var(--code); border:none; border-radius:8px; padding:14px 16px; resize:vertical; tab-size:2; }
+  textarea.q:focus { outline:2px solid var(--gold); }
+  .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .btn { font-family:var(--mono); font-size:.78rem; padding:8px 14px; border-radius:6px; border:1px solid var(--red);
+    background:#fff; color:var(--red-deep); cursor:pointer; transition:.15s; }
+  .btn:hover { background:var(--paper2); }
+  .btn.primary { background:var(--red); color:#fff; }
+  .btn.primary:hover { background:var(--red-deep); }
+  .btn.ghost { border-color:var(--line); color:#514a43; }
+  .result { margin-top:16px; }
+  .result .lbl { font-family:var(--mono); font-size:.68rem; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); font-weight:700; display:block; margin-bottom:8px; }
+  .table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:8px; }
+  .table-wrap.tall { max-height:460px; overflow:auto; }
+  table { border-collapse:collapse; width:100%; font-size:.82rem; background:#fff; }
+  th,td { text-align:left; padding:8px 11px; border-bottom:1px solid var(--line); vertical-align:top; }
+  td:first-child { word-break:break-all; }
+  th { background:var(--red); color:#fff; font-family:'Fraunces',Georgia,serif; font-weight:600; }
+  tr:nth-child(even) td { background:var(--paper); }
+  tr:last-child td { border-bottom:none; }
+  td code { font-family:var(--mono); font-size:.76rem; }
+  tr.anchor td { background:#fff7d6 !important; }
+  td a { color:var(--red-deep); text-underline-offset:2px; }
+  td a:hover { color:var(--red); }
+  td a code { color:inherit; }
+  .tag-anchor { font-family:var(--mono); font-size:.6rem; background:var(--gold); color:#fff; border-radius:10px; padding:1px 7px; margin-left:6px; vertical-align:middle; }
+  .rescomment { border-left:4px solid var(--gold); background:var(--paper2); padding:12px 16px; border-radius:0 8px 8px 0; margin-top:14px; font-size:.92rem; }
+  .rescomment .lbl { font-family:var(--mono); font-size:.66rem; letter-spacing:1.5px; text-transform:uppercase; color:#8a6d00; font-weight:700; display:block; margin-bottom:5px; }
+  .rescomment p { margin:0 0 8px; }
+  .rescomment p:last-child { margin-bottom:0; }
+  footer { text-align:center; font-size:.8rem; color:#8a7e6f; padding:0 24px 40px; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="head-inner">
+      <h1>Domus del Chirurgo &middot; Banco di prova SPARQL</h1>
+      <p>Tutte le query del progetto, modificabili ed eseguibili sull'endpoint di ArCo.</p>
+    </div>
+  </header>
+  <main>
+    <div class="toolbar">
+      <div class="field grow">
+        <label for="endpoint">Endpoint</label>
+        <input id="endpoint" class="grow" type="text" value="https://dati.cultura.gov.it/sparql">
+      </div>
+      <div class="field">
+        <label for="format">Formato output</label>
+        <select id="format">
+          <option value="text/html" selected>HTML (tabella)</option>
+          <option value="application/sparql-results+json">JSON</option>
+          <option value="text/csv">CSV</option>
+          <option value="application/sparql-results+xml">XML</option>
+        </select>
+      </div>
+    </div>
+    <p class="note">I pulsanti aprono l'endpoint in una nuova scheda con il testo che vedi (le tue modifiche vengono incluse). L'esecuzione &laquo;in pagina&raquo; non &egrave; possibile perch&eacute; l'endpoint pubblico non consente richieste cross-origin. Se una query va in timeout, riprova o abbassa il LIMIT.</p>
+    
+    <section class="card" id="card-q1">
+      <div class="card-head">
+        <h2>Q1 — Ricerca per etichetta</h2>
+        <div class="pills"><span class="pill">DISTINCT</span><span class="pill">FILTER</span><span class="pill">REGEX</span></div>
+      </div>
+      <p class="desc">Cercare nelle rdfs:label significa confrontare il testo con i nomi delle entità, così da trovare la Domus partendo dal suo nome. Le keyword: REGEX cerca un pattern testuale dentro le etichette, consentendo corrispondenze parziali e — con l&#x27;opzione &quot;i&quot; — senza distinguere maiuscole e minuscole; FILTER è il costrutto che applica questa condizione, mantenendo solo le righe che la soddisfano; DISTINCT elimina i duplicati, che qui nascono perché una stessa entità può avere la medesima etichetta ripetuta o presente in più lingue (es. @it e @en).</p>
+      <textarea id="q1" class="q" rows="7" spellcheck="false"># Keyword utilizzate: DISTINCT, FILTER, REGEX
+
+PREFIX rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
+SELECT DISTINCT ?entity ?label WHERE {
+  ?entity rdfs:label ?label .
+  FILTER regex(?label, &quot;domus del chirurgo&quot;, &quot;i&quot;)
+}</textarea>
+      <div class="btns">
+        <button class="btn primary" onclick="runArco('q1')">&#9654; Esegui su ArCo</button>
+        <button class="btn" onclick="openYasgui('q1')">Apri in YASGUI</button>
+        <button class="btn" onclick="copyQ('q1', this)">Copia</button>
+        <button class="btn ghost" onclick="resetQ('q1')">Ripristina</button>
+      </div>
+      <div class="result">
+        <span class="lbl">Risultato (9 righe)</span>
+        <div class="table-wrap"><table>
+          <thead><tr><th>entity</th><th>label</th></tr></thead>
+          <tbody>
+            <tr><td><a href="http://dati.beniculturali.it/mibact/luoghi/resource/CreativeWork/2547_" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/mibact/luoghi/resource/CreativeWork/2547_</code></a></td><td>"Rimini - Domus del Chirurgo"</td></tr>
+            <tr class="anchor"><td><a href="http://dati.beniculturali.it/mibact/luoghi/resource/CulturalInstituteOrSite/102284" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/mibact/luoghi/resource/CulturalInstituteOrSite/102284</code></a><span class="tag-anchor">ancora</span></td><td>"Domus del Chirurgo"@it</td></tr>
+            <tr><td><a href="http://dati.beniculturali.it/mibact/luoghi/resource/Site/Sede_di_102284" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/mibact/luoghi/resource/Site/Sede_di_102284</code></a></td><td>"Sede di Domus del Chirurgo"@it</td></tr>
+            <tr><td><a href="http://dati.beniculturali.it/mibact/luoghi/resource/Address/Indirizzo_della_sede_di_Domus_del_Chirurgo_102284" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/mibact/luoghi/resource/Address/Indirizzo_della_sede_di_Domus_del_Chirurgo_102284</code></a></td><td>"Indirizzo della Sede di: Domus del Chirurgo"@it</td></tr>
+            <tr class="anchor"><td><a href="https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8</code></a><span class="tag-anchor">ancora</span></td><td>"Domus del Chirurgo"</td></tr>
+            <tr><td><a href="http://dati.beniculturali.it/mibact/luoghi/resource/RoleInTime/Mibac_enteCompetenteTutela_102284" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/mibact/luoghi/resource/RoleInTime/Mibac_enteCompetenteTutela_102284</code></a></td><td>"Ruolo nel tempo per Domus del Chirurgo"@it</td></tr>
+            <tr><td><a href="http://dati.beniculturali.it/mibact/luoghi/resource/RoleInTime/_enteProprietario_102284" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/mibact/luoghi/resource/RoleInTime/_enteProprietario_102284</code></a></td><td>"Ruolo nel tempo per Domus del Chirurgo"@it</td></tr>
+            <tr><td><a href="http://dati.beniculturali.it/mibact/luoghi/resource/Geometry/Coordinate_geografiche_della_sede_di_Domus_del_Chirurgo_102284" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/mibact/luoghi/resource/Geometry/Coordinate_geografiche_della_sede_di_Domus_del_Chirurgo_102284</code></a></td><td>"Coordinate geografiche della Sede di: Domus del Chirurgo"@it</td></tr>
+            <tr><td><a href="http://dati.beniculturali.it/mibact/eventi/resource/CulturalEvent/20894" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/mibact/eventi/resource/CulturalEvent/20894</code></a></td><td>"Apertura cantieri di restauro: la domus del Chirurgo e l’Arco di Augusto"@it</td></tr>
+          </tbody>
+        </table></div>
+        <div class="rescomment">
+          <span class="lbl">Commento ai risultati</span>
+          <p>La ricerca restituisce <strong>9 nodi</strong>, ma la stessa Domus &egrave; descritta da due dataset diversi con URI separati. Le due righe evidenziate sono le &laquo;ancore&raquo;: il <strong>sito ArCo</strong> (<code>w3id.org/arco/&hellip;/Site/3416&hellip;</code>) e il <strong>record MiBACT&ndash;Luoghi</strong> (<code>&hellip;/CulturalInstituteOrSite/102284</code>).</p>
+          <p>Gli altri nodi sono <strong>satelliti del record 102284</strong> che descrivono il luogo come <em>istituzione</em> &mdash; la sua sede, l'indirizzo, le coordinate geografiche e i ruoli di tutela e propriet&agrave; &mdash; pi&ugrave; un'opera (<code>CreativeWork/2547</code>) e un evento di restauro (<code>CulturalEvent/20894</code>) che la citano.</p>
+          <p>Due osservazioni chiave: (1) emerge subito la <strong>frammentazione dell'identit&agrave;</strong> su pi&ugrave; URI; (2) <strong>nessun reperto</strong> compare in questa lista. Sotto l'etichetta &laquo;Domus del Chirurgo&raquo; c'&egrave; il <em>luogo</em>, non i suoi contenuti archeologici: &egrave; il primo indizio del gap.</p>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="card-q2">
+      <div class="card-head">
+        <h2>Q2 — Ritratto del nodo-sito</h2>
+        <div class="pills"><span class="pill">OPTIONAL</span><span class="pill">ORDER BY</span></div>
+      </div>
+      <p class="desc">Recupera tutte le proprietà uscenti del sito ArCo. Le keyword: OPTIONAL prova ad agganciare l&#x27;etichetta leggibile (rdfs:label) di ogni valore, ma senza scartare le triple il cui valore è un letterale o è privo di label, così nessuna proprietà va persa; ORDER BY ?property elenca le proprietà in ordine, raggruppando le righe omonime per una lettura più chiara.</p>
+      <textarea id="q2" class="q" rows="8" spellcheck="false"># Keyword utilizzate: OPTIONAL, ORDER BY
+
+PREFIX rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
+SELECT ?property ?value ?valueLabel WHERE {
+  &lt;https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8&gt; ?property ?value .
+  OPTIONAL { ?value rdfs:label ?valueLabel . }
+}
+ORDER BY ?property</textarea>
+      <div class="btns">
+        <button class="btn primary" onclick="runArco('q2')">&#9654; Esegui su ArCo</button>
+        <button class="btn" onclick="openYasgui('q2')">Apri in YASGUI</button>
+        <button class="btn" onclick="copyQ('q2', this)">Copia</button>
+        <button class="btn ghost" onclick="resetQ('q2')">Ripristina</button>
+      </div>
+      <div class="result">
+        <span class="lbl">Risultato (7 righe &rarr; 5 proprietà)</span>
+        <div class="table-wrap"><table>
+          <thead><tr><th>property</th><th>value</th><th>valueLabel</th></tr></thead>
+          <tbody>
+            <tr><td><a href="http://dati.beniculturali.it/cis/siteAddress" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/cis/siteAddress</code></a></td><td><a href="https://w3id.org/arco/resource/Address/d70eed845aa6f8b4f87418892eb5031a" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/Address/d70eed845aa6f8b4f87418892eb5031a</code></a></td><td>"ITALIA, Emilia-Romagna, RN, Rimini, RIMINI"</td></tr>
+            <tr><td><a href="http://www.w3.org/1999/02/22-rdf-syntax-ns#type" target="_blank" rel="noopener"><code>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</code></a></td><td><a href="http://dati.beniculturali.it/cis/Site" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/cis/Site</code></a></td><td>"Site"@en</td></tr>
+            <tr><td><a href="http://www.w3.org/1999/02/22-rdf-syntax-ns#type" target="_blank" rel="noopener"><code>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</code></a></td><td><a href="http://dati.beniculturali.it/cis/Site" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/cis/Site</code></a></td><td>"Sede"@it</td></tr>
+            <tr><td><a href="http://www.w3.org/2000/01/rdf-schema#label" target="_blank" rel="noopener"><code>http://www.w3.org/2000/01/rdf-schema#label</code></a></td><td>"Domus del Chirurgo"</td><td>&mdash;</td></tr>
+            <tr><td><a href="https://w3id.org/arco/ontology/location/hasSiteType" target="_blank" rel="noopener"><code>https://w3id.org/arco/ontology/location/hasSiteType</code></a></td><td><a href="https://w3id.org/arco/resource/SiteType/domus" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/SiteType/domus</code></a></td><td>"Site type: domus"@en</td></tr>
+            <tr><td><a href="https://w3id.org/arco/ontology/location/hasSiteType" target="_blank" rel="noopener"><code>https://w3id.org/arco/ontology/location/hasSiteType</code></a></td><td><a href="https://w3id.org/arco/resource/SiteType/domus" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/SiteType/domus</code></a></td><td>"Tipo di contenitore fisico: domus"@it</td></tr>
+            <tr><td><a href="https://w3id.org/italia/onto/l0/name" target="_blank" rel="noopener"><code>https://w3id.org/italia/onto/l0/name</code></a></td><td>"Domus del Chirurgo"</td><td>&mdash;</td></tr>
+          </tbody>
+        </table></div>
+        <div class="rescomment">
+          <span class="lbl">Commento ai risultati</span>
+          <p>Le 7 righe corrispondono in realt&agrave; a sole <strong>5 propriet&agrave;</strong>: <code>type</code> e <code>hasSiteType</code> compaiono due volte perch&eacute; hanno l'etichetta in due lingue (@it e @en). Il nodo &egrave; dunque <strong>quasi vuoto</strong>.</p>
+          <p>Cosa dice davvero: il sito &egrave; di tipo <code>cis:Site</code> (una &laquo;Sede&raquo;), il suo tipo di contenitore &egrave; <code>domus</code>, ha un'etichetta/nome e un indirizzo generico (&laquo;ITALIA, Emilia-Romagna, RN, Rimini&raquo;, <strong>senza via n&eacute; coordinate</strong> &mdash; quelle stanno sul record Luoghi 102284). Manca tutto il resto: nessuna datazione, descrizione, storia o immagine. L'unico frammento semanticamente interessante &egrave; <code>hasSiteType &rarr; domus</code>.</p>
+          <p>Da notare l'effetto di <strong>OPTIONAL</strong>: per <code>rdfs:label</code> e <code>l0:name</code> la colonna <code>valueLabel</code> &egrave; vuota (&mdash;), perch&eacute; il loro valore &egrave; un <em>letterale</em> e non una risorsa con una propria label. Senza OPTIONAL queste righe sparirebbero: &egrave; esattamente la ragione per cui lo usiamo.</p>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="card-q3">
+      <div class="card-head">
+        <h2>Q3 — Chi punta al sito (entranti)</h2>
+        <div class="pills"><span class="pill">DISTINCT</span><span class="pill">OPTIONAL</span><span class="pill">ORDER BY</span></div>
+      </div>
+      <p class="desc">Inverte la direzione: il sito è ora l&#x27;oggetto, così si vede cosa lo referenzia. Le keyword: DISTINCT deduplica le righe doppie dovute alle etichette multilingua dei soggetti; OPTIONAL mantiene anche i soggetti privi di label (es. il secondo sameAs non ne ha); ORDER BY ?prop raggruppa per tipo di relazione, separando nettamente i owl:sameAs dagli atSite.</p>
+      <textarea id="q3" class="q" rows="8" spellcheck="false"># Keyword utilizzate: DISTINCT, OPTIONAL, ORDER BY
+
+PREFIX rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
+SELECT DISTINCT ?subject ?prop ?subjLabel WHERE {
+  ?subject ?prop &lt;https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8&gt; .
+  OPTIONAL { ?subject rdfs:label ?subjLabel . }
+}
+ORDER BY ?prop</textarea>
+      <div class="btns">
+        <button class="btn primary" onclick="runArco('q3')">&#9654; Esegui su ArCo</button>
+        <button class="btn" onclick="openYasgui('q3')">Apri in YASGUI</button>
+        <button class="btn" onclick="copyQ('q3', this)">Copia</button>
+        <button class="btn ghost" onclick="resetQ('q3')">Ripristina</button>
+      </div>
+      <div class="result">
+        <span class="lbl">Risultato (12 righe &rarr; 2 sameAs + 5 beni)</span>
+        <div class="table-wrap"><table>
+          <thead><tr><th>subject</th><th>prop</th><th>subjLabel</th></tr></thead>
+          <tbody>
+            <tr class="anchor"><td><a href="http://dati.beniculturali.it/mibact/luoghi/resource/Site/Sede_di_102284" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/mibact/luoghi/resource/Site/Sede_di_102284</code></a></td><td><code>owl:sameAs</code></td><td>"Sede di Domus del Chirurgo"@it</td></tr>
+            <tr class="anchor"><td><a href="http://dati.beniculturali.it/mibact/luoghi/resource/Site/Sede_di_104603" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/mibact/luoghi/resource/Site/Sede_di_104603</code></a></td><td><code>owl:sameAs</code></td><td>&mdash;</td></tr>
+            <tr><td><a href="https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675611-alternative-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675611-alternative-1</code></a></td><td><code>a-loc:atSite</code></td><td>"Altra localizzazione 1 del bene: 0800675611"@it</td></tr>
+            <tr><td><a href="https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675611-alternative-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675611-alternative-1</code></a></td><td><code>a-loc:atSite</code></td><td>"Alternative location 1 of cultural property: 0800675611"@en</td></tr>
+            <tr><td><a href="https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675608-alternative-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675608-alternative-1</code></a></td><td><code>a-loc:atSite</code></td><td>"Altra localizzazione 1 del bene: 0800675608"@it</td></tr>
+            <tr><td><a href="https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675608-alternative-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675608-alternative-1</code></a></td><td><code>a-loc:atSite</code></td><td>"Alternative location 1 of cultural property: 0800675608"@en</td></tr>
+            <tr><td><a href="https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675609-alternative-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675609-alternative-1</code></a></td><td><code>a-loc:atSite</code></td><td>"Altra localizzazione 1 del bene: 0800675609"@it</td></tr>
+            <tr><td><a href="https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675609-alternative-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675609-alternative-1</code></a></td><td><code>a-loc:atSite</code></td><td>"Alternative location 1 of cultural property: 0800675609"@en</td></tr>
+            <tr><td><a href="https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675610-alternative-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675610-alternative-1</code></a></td><td><code>a-loc:atSite</code></td><td>"Alternative location 1 of cultural property: 0800675610"@en</td></tr>
+            <tr><td><a href="https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675610-alternative-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675610-alternative-1</code></a></td><td><code>a-loc:atSite</code></td><td>"Altra localizzazione 1 del bene: 0800675610"@it</td></tr>
+            <tr><td><a href="https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675612-alternative-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675612-alternative-1</code></a></td><td><code>a-loc:atSite</code></td><td>"Altra localizzazione 1 del bene: 0800675612"@it</td></tr>
+            <tr><td><a href="https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675612-alternative-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675612-alternative-1</code></a></td><td><code>a-loc:atSite</code></td><td>"Alternative location 1 of cultural property: 0800675612"@en</td></tr>
+          </tbody>
+        </table></div>
+        <div class="rescomment">
+          <span class="lbl">Commento ai risultati</span>
+          <p>Le 12 righe si riducono a pochi fatti: <strong>2 collegamenti owl:sameAs</strong> e <strong>5 beni</strong> (ognuno con il proprio nodo di localizzazione, sdoppiato dalle etichette @it/@en &rarr; 10 righe <code>atSite</code>).</p>
+          <p>I due <code>owl:sameAs</code> (evidenziati) puntano a <code>Sede_di_102284</code> e <code>Sede_di_104603</code>: confermano che la Domus ha <strong>tre URI</strong> per lo stesso luogo &mdash; la frammentazione gi&agrave; intravista in Q1. Il secondo non ha etichetta: ecco perch&eacute; serve <strong>OPTIONAL</strong>.</p>
+          <p>Gli <code>atSite</code> rivelano finalmente i <strong>reperti</strong> (codici 608, 609, 610, 611, 612), ma il collegamento &egrave; <strong>indiretto</strong>: passa per un nodo <code>TimeIndexedTypedLocation</code> ed &egrave; per giunta una localizzazione <em>alternative-1</em> (secondaria, di provenienza), non quella attuale. &Egrave; il motivo per cui partendo dal sito i beni erano &laquo;invisibili&raquo;. Grazie a <strong>ORDER BY ?prop</strong> i due gruppi appaiono nettamente separati.</p>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="card-q4">
+      <div class="card-head">
+        <h2>Q4 — Proprietà bene → localizzazione</h2>
+        <div class="pills"><span class="pill">DISTINCT</span></div>
+      </div>
+      <p class="desc">Query esplorativa minimale: interroga una coppia bene–localizzazione già nota per scoprire il nome della proprietà che le lega. La keyword: DISTINCT evita di ripetere la stessa proprietà qualora comparisse in più triple, restituendo un elenco pulito.</p>
+      <textarea id="q4" class="q" rows="5" spellcheck="false"># Keyword utilizzate: DISTINCT
+
+SELECT DISTINCT ?p WHERE {
+  &lt;https://w3id.org/arco/resource/ArchaeologicalProperty/0800675608&gt; ?p &lt;https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675608-alternative-1&gt; .
+}</textarea>
+      <div class="btns">
+        <button class="btn primary" onclick="runArco('q4')">&#9654; Esegui su ArCo</button>
+        <button class="btn" onclick="openYasgui('q4')">Apri in YASGUI</button>
+        <button class="btn" onclick="copyQ('q4', this)">Copia</button>
+        <button class="btn ghost" onclick="resetQ('q4')">Ripristina</button>
+      </div>
+      <div class="result">
+        <span class="lbl">Risultato (1 riga)</span>
+        <div class="table-wrap"><table>
+          <thead><tr><th>p</th></tr></thead>
+          <tbody>
+            <tr class="anchor"><td><a href="https://w3id.org/arco/ontology/location/hasTimeIndexedTypedLocation" target="_blank" rel="noopener"><code>https://w3id.org/arco/ontology/location/hasTimeIndexedTypedLocation</code></a></td></tr>
+          </tbody>
+        </table></div>
+        <div class="rescomment">
+          <span class="lbl">Commento ai risultati</span>
+          <p>La proprietà cercata &egrave; <code>a-loc:hasTimeIndexedTypedLocation</code>. La catena completa che lega un reperto al sito &egrave; dunque:</p>
+          <p style="font-family:var(--mono);font-size:.82rem;"><code>bene &rarr; hasTimeIndexedTypedLocation &rarr; TimeIndexedTypedLocation &rarr; atSite &rarr; Site</code></p>
+          <p>&Egrave; un legame <strong>a nodo intermedio</strong>, non diretto: spiega perch&eacute; un primo tentativo (con <code>hasCulturalPropertyTimeIndexedTypedLocation</code>) restituiva zero risultati. Conoscere questa proprietà &egrave; ci&ograve; che <strong>sblocca la query Q5</strong>, dove la si usa per recuperare in un colpo solo tutti i beni del sito.</p>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="card-q5">
+      <div class="card-head">
+        <h2>Q5 — I beni collegati al sito</h2>
+        <div class="pills"><span class="pill">DISTINCT</span><span class="pill">FILTER</span><span class="pill">ORDER BY</span></div>
+      </div>
+      <p class="desc">Usa la catena scoperta in Q4 per recuperare i beni veri e propri del sito. Le keyword: FILTER su lang(?beneLabel)=&quot;it&quot; tiene una sola etichetta per bene, evitando le coppie @it/@en; DISTINCT elimina eventuali duplicati residui; ORDER BY ?bene ordina i risultati per codice di catalogo.</p>
+      <textarea id="q5" class="q" rows="11" spellcheck="false"># Keyword utilizzate: DISTINCT, FILTER, ORDER BY
+
+PREFIX rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
+PREFIX a-loc: &lt;https://w3id.org/arco/ontology/location/&gt;
+SELECT DISTINCT ?bene ?beneLabel WHERE {
+  ?bene a-loc:hasTimeIndexedTypedLocation ?titl ;
+        rdfs:label ?beneLabel .
+  ?titl a-loc:atSite &lt;https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8&gt; .
+  FILTER(lang(?beneLabel) = &quot;it&quot;)
+}
+ORDER BY ?bene</textarea>
+      <div class="btns">
+        <button class="btn primary" onclick="runArco('q5')">&#9654; Esegui su ArCo</button>
+        <button class="btn" onclick="openYasgui('q5')">Apri in YASGUI</button>
+        <button class="btn" onclick="copyQ('q5', this)">Copia</button>
+        <button class="btn ghost" onclick="resetQ('q5')">Ripristina</button>
+      </div>
+      <div class="result">
+        <span class="lbl">Risultato (5 beni)</span>
+        <div class="table-wrap"><table>
+          <thead><tr><th>bene</th><th>beneLabel</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://w3id.org/arco/resource/ArchaeologicalProperty/0800675608" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/ArchaeologicalProperty/0800675608</code></a></td><td>"mosaico (metà/ metà II-III)"@it</td></tr>
+            <tr><td><a href="https://w3id.org/arco/resource/ArchaeologicalProperty/0800675609" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/ArchaeologicalProperty/0800675609</code></a></td><td>"bacile (prima metà III)"@it</td></tr>
+            <tr><td><a href="https://w3id.org/arco/resource/ArchaeologicalProperty/0800675610" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/ArchaeologicalProperty/0800675610</code></a></td><td>"capitello corinzio (opera parietale) (metà/ metà II-III)"@it</td></tr>
+            <tr><td><a href="https://w3id.org/arco/resource/ArchaeologicalProperty/0800675611" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/ArchaeologicalProperty/0800675611</code></a></td><td>"vasca (prima metà III)"@it</td></tr>
+            <tr><td><a href="https://w3id.org/arco/resource/ArchaeologicalProperty/0800675612" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/ArchaeologicalProperty/0800675612</code></a></td><td>"Ermarco (statua/ maschile, piede) (prima metà III)"@it</td></tr>
+          </tbody>
+        </table></div>
+        <div class="rescomment">
+          <span class="lbl">Commento ai risultati</span>
+          <p>Solo <strong>5 beni</strong>, tutti di tipo <code>ArchaeologicalProperty</code>: un mosaico, un bacile, un capitello corinzio, una vasca e una statua (Ermarco). Sono reperti <strong>architettonico-decorativi minori</strong>, databili tra II e III secolo. Il <code>FILTER</code> sulla lingua ha dimezzato le righe (da 10 a 5), tenendo una sola etichetta per bene.</p>
+          <p>Il punto critico: questi beni sono agganciati al sito solo come localizzazione <em>alternative-1</em> (provenienza), mentre la loro sede attuale &egrave; il Museo della Città. E soprattutto <strong>mancano i protagonisti</strong> che rendono celebre la Domus &mdash; il corredo di ~150 strumenti chirurgici, il mosaico di Orfeo, Eutyches. La sproporzione tra ci&ograve; che &egrave; navigabile dal nodo-sito e ci&ograve; che il luogo realmente contiene &egrave; al cuore del gap.</p>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="card-q6">
+      <div class="card-head">
+        <h2>Q6 — Ritratto completo di un reperto</h2>
+        <div class="pills"><span class="pill">OPTIONAL</span><span class="pill">ORDER BY</span></div>
+      </div>
+      <p class="desc">Estrae tutte le proprietà del mosaico 0800675608 per misurare quanto è ricco il singolo record. Le keyword: OPTIONAL aggancia l&#x27;etichetta leggibile dei valori-risorsa (qui quasi ogni valore è una risorsa con una propria label, quindi la colonna valueLabel risulta quasi sempre piena); ORDER BY ?property mette in ordine le decine di proprietà restituite, rendendo leggibile l&#x27;elenco.</p>
+      <textarea id="q6" class="q" rows="8" spellcheck="false"># Keyword utilizzate: OPTIONAL, ORDER BY
+
+PREFIX rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
+SELECT ?property ?value ?valueLabel WHERE {
+  &lt;https://w3id.org/arco/resource/ArchaeologicalProperty/0800675608&gt; ?property ?value .
+  OPTIONAL { ?value rdfs:label ?valueLabel . }
+}
+ORDER BY ?property</textarea>
+      <div class="btns">
+        <button class="btn primary" onclick="runArco('q6')">&#9654; Esegui su ArCo</button>
+        <button class="btn" onclick="openYasgui('q6')">Apri in YASGUI</button>
+        <button class="btn" onclick="copyQ('q6', this)">Copia</button>
+        <button class="btn ghost" onclick="resetQ('q6')">Ripristina</button>
+      </div>
+      <div class="result">
+        <span class="lbl">Risultato completo (una riga per fatto distinto; nel grafo le righe sono ~70, raddoppiate da @it/@en)</span>
+        <div class="table-wrap tall"><table>
+          <thead><tr><th>property</th><th>value</th><th>valueLabel</th></tr></thead>
+          <tbody>
+            <tr><td><code>rdf:type</code></td><td><code>arco:ArchaeologicalProperty</code></td><td>"Bene Archeologico"@it / "Archaeological Property"@en</td></tr>
+            <tr><td><code>rdf:type</code></td><td><code>arco:MovableCulturalProperty</code></td><td>"Bene mobile"@it / "Movable Cultural Property"@en</td></tr>
+            <tr><td><code>rdfs:label</code></td><td>"mosaico (metà/ metà II-III)"@it / @en</td><td>&mdash;</td></tr>
+            <tr><td><code>rdfs:comment</code></td><td>"mosaico"</td><td>&mdash;</td></tr>
+            <tr><td><code>dc:title</code></td><td>"mosaico"</td><td>&mdash;</td></tr>
+            <tr><td><code>dc:type</code></td><td>"mosaico"</td><td>&mdash;</td></tr>
+            <tr><td><code>dc:subject</code></td><td>"mosaico"</td><td>&mdash;</td></tr>
+            <tr><td><code>dc:subject</code></td><td><a href="http://culturaitalia.it/pico/thesaurus/4.1#reperti_archeologici" target="_blank" rel="noopener"><code>http://culturaitalia.it/pico/thesaurus/4.1#reperti_archeologici</code></a></td><td>&mdash;</td></tr>
+            <tr><td><code>dc:description</code></td><td>"Frammento di mosaico in tessellato monocromo bianco (tessere di dimensioni medio piccole 1.5 cm ca.) a ordito di filari paralleli&hellip;"</td><td>&mdash;</td></tr>
+            <tr><td><code>core:description</code></td><td>"Frammento di mosaico in tessellato monocromo bianco&hellip;" (idem)</td><td>&mdash;</td></tr>
+            <tr><td><code>dc:date</code></td><td>"post 141-ante 260"</td><td>&mdash;</td></tr>
+            <tr><td><code>dc:coverage</code></td><td>"Rimini (RN)"</td><td>&mdash;</td></tr>
+            <tr><td><code>dc:identifier</code></td><td>"0800675608"</td><td>&mdash;</td></tr>
+            <tr><td><code>dc:rights</code></td><td>"proprietà Stato"</td><td>&mdash;</td></tr>
+            <tr><td><code>dc:format</code></td><td><a href="https://w3id.org/arco/resource/MeasurementCollection/0800675608-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/MeasurementCollection/0800675608-1</code></a></td><td>"Misure del bene culturale 0800675608"@it / @en</td></tr>
+            <tr><td><code>dc:source</code></td><td><a href="https://w3id.org/arco/resource/CatalogueRecordRA/0800675608" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/CatalogueRecordRA/0800675608</code></a></td><td>"Scheda catalografica n: 0800675608"@it / @en</td></tr>
+            <tr><td><code>dc:source</code></td><td><a href="https://catalogo.beniculturali.it/detail/ArchaeologicalProperty/0800675608" target="_blank" rel="noopener"><code>https://catalogo.beniculturali.it/detail/ArchaeologicalProperty/0800675608</code></a></td><td>&mdash;</td></tr>
+            <tr><td><code>dcterms:isReferencedBy</code></td><td><a href="https://w3id.org/arco/resource/CatalogueRecordRA/0800675608" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/CatalogueRecordRA/0800675608</code></a></td><td>"Scheda catalografica n: 0800675608"@it / @en</td></tr>
+            <tr><td><code>dcterms:spatial</code></td><td><a href="https://w3id.org/arco/resource/Address/464a8ab07622058fdb2751c82c0f67be" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/Address/464a8ab07622058fdb2751c82c0f67be</code></a></td><td>"ITALIA, Emilia-Romagna, RN, Rimini, RIMINI" / "&hellip;, Via Luigi Tonini, 1"</td></tr>
+            <tr><td><code>dcterms:bibliographicCitation</code></td><td>"bibliografia di corredo: Ortalli Jacopo - 2013"</td><td>&mdash;</td></tr>
+            <tr><td><code>dcterms:bibliographicCitation</code></td><td>"bibliografia di corredo: Balena Ilaria - Sassi Marco - 2009"</td><td>&mdash;</td></tr>
+            <tr><td><code>dcterms:bibliographicCitation</code></td><td>"bibliografia di corredo: Fontemaggi Angela - Piolanti Orietta - 2016"</td><td>&mdash;</td></tr>
+            <tr><td><code>pico:materialAndTechnique</code></td><td>"calcare/ opus tessellatum"</td><td>&mdash;</td></tr>
+            <tr><td><code>pico:preview</code></td><td><a href="http://www.sigecweb.beniculturali.it/images/fullsize/ICCD1059175/ICCD13667166_0800675608_1.JPG" target="_blank" rel="noopener"><code>http://www.sigecweb.beniculturali.it/images/fullsize/ICCD1059175/ICCD13667166_0800675608_1.JPG</code></a></td><td>&mdash;</td></tr>
+            <tr><td><code>pico:preview</code></td><td><a href="http://www.sigecweb.beniculturali.it/images/fullsize/ICCD1059175/ICCD13667168_0800675608_2.JPG" target="_blank" rel="noopener"><code>http://www.sigecweb.beniculturali.it/images/fullsize/ICCD1059175/ICCD13667168_0800675608_2.JPG</code></a></td><td>&mdash;</td></tr>
+            <tr><td><code>foaf:depiction</code></td><td><a href="http://www.sigecweb.beniculturali.it/images/fullsize/ICCD1059175/ICCD13667166_0800675608_1.JPG" target="_blank" rel="noopener"><code>http://www.sigecweb.beniculturali.it/images/fullsize/ICCD1059175/ICCD13667166_0800675608_1.JPG</code></a></td><td>&mdash;</td></tr>
+            <tr><td><code>foaf:depiction</code></td><td><a href="http://www.sigecweb.beniculturali.it/images/fullsize/ICCD1059175/ICCD13667168_0800675608_2.JPG" target="_blank" rel="noopener"><code>http://www.sigecweb.beniculturali.it/images/fullsize/ICCD1059175/ICCD13667168_0800675608_2.JPG</code></a></td><td>&mdash;</td></tr>
+            <tr><td><code>arco-lite:alternativeInventoryNumber</code></td><td>"284918"</td><td>&mdash;</td></tr>
+            <tr><td><code>arco:catalogueNumber</code></td><td>"00675608"</td><td>&mdash;</td></tr>
+            <tr><td><code>arco:uniqueIdentifier</code></td><td>"0800675608"</td><td>&mdash;</td></tr>
+            <tr><td><code>arco:regionIdentifier</code></td><td>"08"</td><td>&mdash;</td></tr>
+            <tr><td><code>arco:hasCataloguingAgency</code></td><td><a href="https://w3id.org/arco/resource/Agent/6896f0e5280f61922280aea7f9320363" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/Agent/6896f0e5280f61922280aea7f9320363</code></a></td><td>"S262" / "Soprintendenza Archeologia, belle arti e paesaggio per le province di Ravenna, Forlì-Cesena e Rimini"</td></tr>
+            <tr><td><code>arco:hasHeritageProtectionAgency</code></td><td><a href="https://w3id.org/arco/resource/Agent/6896f0e5280f61922280aea7f9320363" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/Agent/6896f0e5280f61922280aea7f9320363</code></a></td><td>"S262" / "Soprintendenza Archeologia&hellip; Ravenna, Forlì-Cesena e Rimini"</td></tr>
+            <tr><td><code>arco:hasCulturalPropertyCategory</code></td><td><a href="https://w3id.org/arco/resource/CulturalPropertyCategory/edilizia-rivestimenti-e-pavimentazioni-rivestimenti-musivi" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/CulturalPropertyCategory/edilizia-rivestimenti-e-pavimentazioni-rivestimenti-musivi</code></a></td><td>"EDILIZIA/RIVESTIMENTI E PAVIMENTAZIONI/RIVESTIMENTI MUSIVI"</td></tr>
+            <tr><td><code>catalogue:isDescribedByCatalogueRecord</code></td><td><a href="https://w3id.org/arco/resource/CatalogueRecordRA/0800675608" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/CatalogueRecordRA/0800675608</code></a></td><td>"Scheda catalografica n: 0800675608"@it / @en</td></tr>
+            <tr><td><code>a-cd:hasBibliography</code></td><td><a href="https://w3id.org/arco/resource/Bibliography/0800675608-bibliography-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/Bibliography/0800675608-bibliography-1</code></a></td><td>"Bibliografia 1 del bene culturale: 0800675608"@it / @en</td></tr>
+            <tr><td><code>a-cd:hasBibliography</code></td><td><a href="https://w3id.org/arco/resource/Bibliography/0800675608-bibliography-2" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/Bibliography/0800675608-bibliography-2</code></a></td><td>"Bibliografia 2 del bene culturale: 0800675608"@it / @en</td></tr>
+            <tr><td><code>a-cd:hasBibliography</code></td><td><a href="https://w3id.org/arco/resource/Bibliography/0800675608-bibliography-3" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/Bibliography/0800675608-bibliography-3</code></a></td><td>"Bibliografia 3 del bene culturale: 0800675608"@it / @en</td></tr>
+            <tr><td><code>a-cd:hasDating</code></td><td><a href="https://w3id.org/arco/resource/Dating/0800675608-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/Dating/0800675608-1</code></a></td><td>"Cronologia 1 del bene 0800675608"@it / @en</td></tr>
+            <tr><td><code>a-cd:hasDocumentation</code></td><td><a href="https://w3id.org/arco/resource/PhotographicDocumentation/0800675608-photographic-documentation-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/PhotographicDocumentation/0800675608-photographic-documentation-1</code></a></td><td>"Documentazione fotografica 1 del bene culturale: 0800675608"@it / @en</td></tr>
+            <tr><td><code>a-cd:hasDocumentation</code></td><td><a href="https://w3id.org/arco/resource/PhotographicDocumentation/0800675608-photographic-documentation-2" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/PhotographicDocumentation/0800675608-photographic-documentation-2</code></a></td><td>"Documentazione fotografica 2 del bene culturale: 0800675608"@it / @en</td></tr>
+            <tr><td><code>a-cd:hasInventorySituation</code></td><td><a href="https://w3id.org/arco/resource/InventorySituation/0800675608-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/InventorySituation/0800675608-1</code></a></td><td>"Situazione inventariale del bene: 0800675608"@it / @en</td></tr>
+            <tr><td><code>a-cd:hasLegalSituation</code></td><td><a href="https://w3id.org/arco/resource/LegalSituation/0800675608-legal-situation-proprieta-stato" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/LegalSituation/0800675608-legal-situation-proprieta-stato</code></a></td><td>"Condizione giuridica del bene culturale 0800675608: proprietà Stato"@it / @en</td></tr>
+            <tr class="anchor"><td><code>a-cd:historicalInformation</code></td><td>"Il mosaico era pertinente ad uno degli ambienti posti al secondo piano della <strong>Domus del Chirurgo</strong>, abitazione realizzata verso la metà del II secolo&hellip; L'edificio verrà distrutto verso la metà del III secolo da un incendio"</td><td>&mdash;</td></tr>
+            <tr><td><code>core:hasAgentRole</code></td><td><a href="https://w3id.org/arco/resource/AgentRole/0800675608-cataloguing-agency" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/AgentRole/0800675608-cataloguing-agency</code></a></td><td>"Ente schedatore del bene 0800675608: Soprintendenza&hellip;"@it / @en</td></tr>
+            <tr><td><code>core:hasAgentRole</code></td><td><a href="https://w3id.org/arco/resource/AgentRole/0800675608-heritage-protection-agency" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/AgentRole/0800675608-heritage-protection-agency</code></a></td><td>"Ente competente per tutela del bene 0800675608: Soprintendenza&hellip;"@it / @en</td></tr>
+            <tr><td><code>a-dd:hasConservationStatus</code></td><td><a href="https://w3id.org/arco/resource/ConservationStatus/0800675608-conservation-status-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/ConservationStatus/0800675608-conservation-status-1</code></a></td><td>"Stato di conservazione 1 del bene: 0800675608"@it / @en</td></tr>
+            <tr><td><code>a-dd:hasCulturalPropertyType</code></td><td><a href="https://w3id.org/arco/resource/CulturalPropertyType/276fb9f70a2d42d114bb4266fb52e46e" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/CulturalPropertyType/276fb9f70a2d42d114bb4266fb52e46e</code></a></td><td>"mosaico"@it</td></tr>
+            <tr><td><code>a-dd:hasMaterialOrTechnique</code></td><td><a href="https://w3id.org/arco/resource/TechnicalCharacteristic/calcare-opus-tessellatum" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/TechnicalCharacteristic/calcare-opus-tessellatum</code></a></td><td>"calcare; opus tessellatum" / "calcare/ opus tessellatum"</td></tr>
+            <tr><td><code>a-dd:hasMeasurementCollection</code></td><td><a href="https://w3id.org/arco/resource/MeasurementCollection/0800675608-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/MeasurementCollection/0800675608-1</code></a></td><td>"Misure del bene culturale 0800675608"@it / @en</td></tr>
+            <tr><td><code>a-dd:hasTechnicalStatus</code></td><td><a href="https://w3id.org/arco/resource/CulturalEntityTechnicalStatus/0800675608" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/CulturalEntityTechnicalStatus/0800675608</code></a></td><td>"Stato tecnico del bene culturale 0800675608"@it / @en</td></tr>
+            <tr class="anchor"><td><code>a-loc:hasCulturalInstituteOrSite</code></td><td><a href="https://w3id.org/arco/resource/CulturalInstituteOrSite/9733b19197e46c1fa1aab8cfb400b371" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/CulturalInstituteOrSite/9733b19197e46c1fa1aab8cfb400b371</code></a></td><td>"Museo della Città di Rimini"</td></tr>
+            <tr><td><code>a-loc:hasCulturalPropertyAddress</code></td><td><a href="https://w3id.org/arco/resource/Address/464a8ab07622058fdb2751c82c0f67be" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/Address/464a8ab07622058fdb2751c82c0f67be</code></a></td><td>"ITALIA&hellip; RIMINI" / "&hellip;, Via Luigi Tonini, 1"</td></tr>
+            <tr class="anchor"><td><code>a-loc:hasTimeIndexedTypedLocation</code></td><td><a href="https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675608-alternative-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675608-alternative-1</code></a></td><td>"Altra localizzazione 1 del bene: 0800675608"@it / @en</td></tr>
+            <tr class="anchor"><td><code>a-loc:hasTimeIndexedTypedLocation</code></td><td><a href="https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675608-current" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675608-current</code></a></td><td>"Localizzazione fisica attuale del bene: 0800675608"@it / @en</td></tr>
+            <tr><td><code>CLV:hasGeometry</code></td><td><a href="https://w3id.org/arco/resource/Geometry/0800675608-geometry-point" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/Geometry/0800675608-geometry-point</code></a></td><td>"Geometry (point) of cultural property: 0800675608"@en</td></tr>
+          </tbody>
+        </table></div>
+        <div class="rescomment">
+          <span class="lbl">Commento ai risultati</span>
+          <p>Contrasto netto con il nodo-sito di Q2: qui le proprietà distinte sono circa <strong>cinquanta</strong>. Il singolo bene &egrave; <strong>descritto benissimo</strong>: descrizione estesa, datazione (<em>post 141 &ndash; ante 260</em>), materiale e tecnica (<em>calcare; opus tessellatum</em>), 2 immagini (<code>foaf:depiction</code>), 3 voci bibliografiche, stato di conservazione, misure, categoria (rivestimenti musivi), enti di tutela e scheda di catalogo linkata.</p>
+          <p>Tre righe sono evidenziate perch&eacute; cruciali per il gap: (1) <code>historicalInformation</code> dice che il mosaico era &laquo;pertinente ad uno degli ambienti&hellip; della <strong>Domus del Chirurgo</strong>&raquo; &mdash; ma <strong>solo come testo libero</strong>, non come relazione navigabile; (2) <code>hasCulturalInstituteOrSite</code> indica la sede attuale, il <strong>Museo della Città di Rimini</strong>; (3) ci sono <strong>due</strong> localizzazioni, <em>current</em> (il Museo) e <em>alternative-1</em> (la provenienza dalla Domus): quest'ultima &egrave; l'unico aggancio &mdash; debole e indiretto &mdash; al sito.</p>
+          <p>Conclusione: il problema <strong>non &egrave; la qualità del dato</strong> (altissima sul singolo bene) ma l'<strong>interconnessione</strong> e la <strong>completezza della collezione</strong>. La provenienza esiste in forma testuale ma non &egrave; interrogabile, e il legame col sito passa solo per una localizzazione secondaria. Nota infine l'effetto di <code>OPTIONAL</code>: a differenza del nodo-sito, qui i valori sono quasi tutti risorse con label, perci&ograve; la colonna <code>valueLabel</code> &egrave; quasi sempre piena.</p>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="card-q7">
+      <div class="card-head">
+        <h2>Q7 — Strumenti chirurgici in ArCo?</h2>
+        <div class="pills"><span class="pill">DISTINCT</span><span class="pill">FILTER</span><span class="pill">REGEX</span><span class="pill">LIMIT</span></div>
+      </div>
+      <p class="desc">Cerca in tutto il grafo i termini del corredo chirurgico e il nome del medico. Le keyword: REGEX con alternative (il carattere |) copre più termini in un&#x27;unica espressione; FILTER applica la condizione alle label; DISTINCT deduplica; LIMIT 100 qui serve davvero, perché la parola &quot;chirurgia&quot; è frequentissima nei nomi di enti e i match lessicali sono moltissimi.</p>
+      <textarea id="q7" class="q" rows="8" spellcheck="false"># Keyword utilizzate: DISTINCT, FILTER, REGEX, LIMIT
+
+PREFIX rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
+SELECT DISTINCT ?bene ?label WHERE {
+  ?bene rdfs:label ?label .
+  FILTER regex(?label, &quot;chirurg|bisturi|specillo|scalpello|Eutyches|strumentario&quot;, &quot;i&quot;)
+}
+LIMIT 100</textarea>
+      <div class="btns">
+        <button class="btn primary" onclick="runArco('q7')">&#9654; Esegui su ArCo</button>
+        <button class="btn" onclick="openYasgui('q7')">Apri in YASGUI</button>
+        <button class="btn" onclick="copyQ('q7', this)">Copia</button>
+        <button class="btn ghost" onclick="resetQ('q7')">Ripristina</button>
+      </div>
+      <div class="result">
+        <span class="lbl">Risultato: ~100 righe (cap del LIMIT), tutte biblioteche &mdash; estratto rappresentativo</span>
+        <div class="table-wrap tall"><table>
+          <thead><tr><th>bene</th><th>label</th></tr></thead>
+          <tbody>
+            <tr><td><a href="http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-AN0118" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-AN0118</code></a></td><td>"Biblioteca dell'Istituto di anatomia e istologia patologica della Facoltà di medicina e chirurgia&hellip; Ancona"</td></tr>
+            <tr><td><a href="http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-BA0164" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-BA0164</code></a></td><td>"Biblioteca dell'Istituto di chirurgia generale della Facoltà di medicina e chirurgia&hellip; Bari"</td></tr>
+            <tr><td><a href="http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-BO0408" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-BO0408</code></a></td><td>"Biblioteca della Società medica chirurgica di Bologna"</td></tr>
+            <tr><td><a href="http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-BS0212" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-BS0212</code></a></td><td>"Biblioteca della Società medico-chirurgica bresciana"</td></tr>
+            <tr><td><a href="http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-CA0073" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-CA0073</code></a></td><td>"Biblioteca dell'Istituto di chirurgia della Facoltà di medicina e chirurgia&hellip; Cagliari"</td></tr>
+            <tr><td><a href="http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-CA0304" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-CA0304</code></a></td><td>"Biblioteche del Polo di chirurgia della Facoltà di medicina e chirurgia&hellip; Cagliari"</td></tr>
+            <tr><td><a href="http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-CT0181" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-CT0181</code></a></td><td>"Biblioteca dell'Istituto di clinica chirurgica generale e terapia chirurgica I&hellip; Catania"</td></tr>
+            <tr><td><a href="http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-CT0225" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-CT0225</code></a></td><td>"Biblioteca dell'Istituto di neurochirurgia della Facoltà di medicina e chirurgia&hellip; Catania"</td></tr>
+            <tr><td><a href="http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-FE0102" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-FE0102</code></a></td><td>"Biblioteca del Dipartimento di scienze chirurgiche, anestesiologiche e radiologiche&hellip; Ferrara"</td></tr>
+            <tr><td><a href="http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-FI0217" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-FI0217</code></a></td><td>"Biblioteca dell'Istituto di clinica chirurgica generale e discipline chirurgiche&hellip; Firenze"</td></tr>
+            <tr><td><a href="http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-GE0268" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-GE0268</code></a></td><td>"Biblioteca dell'Istituto di chimica biologica della Facoltà di medicina e chirurgia&hellip; Genova"</td></tr>
+            <tr><td><a href="http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-ME0056" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/iccu/anagrafe/resource/Library/IT-ME0056</code></a></td><td>"Biblioteca dell'Istituto di ginecologia della Facoltà di medicina e chirurgia&hellip; Messina"</td></tr>
+            <tr><td colspan="2" style="text-align:center;color:#8a7e6f;font-style:italic;">&hellip; e così via fino a ~100 risultati, tutti biblioteche e istituti universitari</td></tr>
+          </tbody>
+        </table></div>
+        <div class="rescomment">
+          <span class="lbl">Commento ai risultati</span>
+          <p>Tutti i match sono <strong>biblioteche e istituti universitari</strong> (&laquo;Facoltà di medicina e chirurgia&raquo;, &laquo;Dipartimento di scienze chirurgiche&raquo;, &laquo;Società medico-chirurgica&raquo;), provenienti dal dataset ICCU&ndash;Anagrafe. Sono <strong>falsi positivi lessicali</strong>: la <code>regex</code> ha agganciato la parola <em>chirurgia/chirurgico</em> dentro i <em>nomi degli enti</em>, non un reperto.</p>
+          <p>Nessuna <code>ArchaeologicalProperty</code>, nessuno strumento chirurgico, nessun &laquo;<strong>Eutyches</strong>&raquo;. &Egrave; la <strong>prova definitiva</strong>: il corredo di ~150 ferri chirurgici che d&agrave; il nome alla Domus <strong>non esiste come bene</strong> nel grafo. Paradossalmente, il rumore stesso del risultato &egrave; la prova dell'assenza.</p>
+          <p>Nota sul <code>LIMIT</code>: a differenza di Q1, qui &egrave; necessario, perch&eacute; i match lessicali su &laquo;chirurgia&raquo; sono moltissimi e satura il tetto di 100.</p>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="card-q8">
+      <div class="card-head">
+        <h2>Q8 — Entranti e uscenti insieme</h2>
+        <div class="pills"><span class="pill">UNION</span><span class="pill">DISTINCT</span><span class="pill">ORDER BY</span><span class="pill">LIMIT</span></div>
+      </div>
+      <p class="desc">Vista d&#x27;insieme che riassume Q2 e Q3 in un&#x27;unica risposta. Le keyword: UNION combina i due gruppi di triple, quelle in cui il sito è soggetto (uscenti) e quelle in cui è oggetto (entranti); BIND etichetta ciascun gruppo con la direzione; ORDER BY ?direction li tiene separati; DISTINCT collassa i doppioni (qui non chiediamo le label, quindi i 5 atSite non si sdoppiano per lingua); LIMIT è una salvaguardia.</p>
+      <textarea id="q8" class="q" rows="9" spellcheck="false"># Keyword utilizzate: UNION, DISTINCT, ORDER BY, LIMIT
+
+PREFIX rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
+SELECT DISTINCT ?direction ?prop ?other WHERE {
+  { &lt;https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8&gt; ?prop ?other . BIND(&quot;uscente&quot; AS ?direction) }
+  UNION
+  { ?other ?prop &lt;https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8&gt; . BIND(&quot;entrante&quot; AS ?direction) }
+}
+ORDER BY ?direction LIMIT 200</textarea>
+      <div class="btns">
+        <button class="btn primary" onclick="runArco('q8')">&#9654; Esegui su ArCo</button>
+        <button class="btn" onclick="openYasgui('q8')">Apri in YASGUI</button>
+        <button class="btn" onclick="copyQ('q8', this)">Copia</button>
+        <button class="btn ghost" onclick="resetQ('q8')">Ripristina</button>
+      </div>
+      <div class="result">
+        <span class="lbl">Risultato (12 righe: 7 entranti + 5 uscenti)</span>
+        <div class="table-wrap"><table>
+          <thead><tr><th>direction</th><th>prop</th><th>other</th></tr></thead>
+          <tbody>
+            <tr class="anchor"><td>entrante</td><td><code>owl:sameAs</code></td><td><a href="http://dati.beniculturali.it/mibact/luoghi/resource/Site/Sede_di_102284" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/mibact/luoghi/resource/Site/Sede_di_102284</code></a></td></tr>
+            <tr class="anchor"><td>entrante</td><td><code>owl:sameAs</code></td><td><a href="http://dati.beniculturali.it/mibact/luoghi/resource/Site/Sede_di_104603" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/mibact/luoghi/resource/Site/Sede_di_104603</code></a></td></tr>
+            <tr><td>entrante</td><td><code>a-loc:atSite</code></td><td><a href="https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675611-alternative-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675611-alternative-1</code></a></td></tr>
+            <tr><td>entrante</td><td><code>a-loc:atSite</code></td><td><a href="https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675608-alternative-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675608-alternative-1</code></a></td></tr>
+            <tr><td>entrante</td><td><code>a-loc:atSite</code></td><td><a href="https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675609-alternative-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675609-alternative-1</code></a></td></tr>
+            <tr><td>entrante</td><td><code>a-loc:atSite</code></td><td><a href="https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675610-alternative-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675610-alternative-1</code></a></td></tr>
+            <tr><td>entrante</td><td><code>a-loc:atSite</code></td><td><a href="https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675612-alternative-1" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675612-alternative-1</code></a></td></tr>
+            <tr><td>uscente</td><td><code>rdf:type</code></td><td><a href="http://dati.beniculturali.it/cis/Site" target="_blank" rel="noopener"><code>http://dati.beniculturali.it/cis/Site</code></a></td></tr>
+            <tr><td>uscente</td><td><code>rdfs:label</code></td><td>"Domus del Chirurgo"</td></tr>
+            <tr><td>uscente</td><td><code>cis:siteAddress</code></td><td><a href="https://w3id.org/arco/resource/Address/d70eed845aa6f8b4f87418892eb5031a" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/Address/d70eed845aa6f8b4f87418892eb5031a</code></a></td></tr>
+            <tr><td>uscente</td><td><code>a-loc:hasSiteType</code></td><td><a href="https://w3id.org/arco/resource/SiteType/domus" target="_blank" rel="noopener"><code>https://w3id.org/arco/resource/SiteType/domus</code></a></td></tr>
+            <tr><td>uscente</td><td><code>l0:name</code></td><td>"Domus del Chirurgo"</td></tr>
+          </tbody>
+        </table></div>
+        <div class="rescomment">
+          <span class="lbl">Commento ai risultati</span>
+          <p>Una sola query riassume l'intera esplorazione. Le righe <strong>uscenti</strong> sono le 5 proprietà già viste in Q2: il nodo-sito &egrave; povero (tipo, etichetta, nome, indirizzo, tipo di sito). Le righe <strong>entranti</strong> sono solo di due tipi: i 2 <code>owl:sameAs</code> (evidenziati &mdash; la frammentazione su <strong>tre URI</strong>) e i 5 <code>atSite</code> (i reperti, agganciati via localizzazione <em>alternative-1</em>).</p>
+          <p>Il dato significativo &egrave; ci&ograve; che <strong>non</strong> compare: nessun'altra relazione tocca il sito. Niente datazione, niente descrizione, nessun legame diretto con i beni o con la collezione del Museo. In una schermata sola si vede tutto il gap.</p>
+          <p>Sul piano tecnico: <code>UNION</code> + <code>BIND</code> uniscono le due direzioni etichettandole, <code>ORDER BY</code> le separa e <code>DISTINCT</code> evita i doppioni &mdash; qui i 5 <code>atSite</code> restano 5 (e non 10) perch&eacute; non abbiamo richiesto le label multilingua.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>Progetto GEPID &middot; Universit&agrave; di Bologna</footer>
+
+<script>
+const ORIG = {"q1": "# Keyword utilizzate: DISTINCT, FILTER, REGEX\n\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT DISTINCT ?entity ?label WHERE {\n  ?entity rdfs:label ?label .\n  FILTER regex(?label, \"domus del chirurgo\", \"i\")\n}", "q2": "# Keyword utilizzate: OPTIONAL, ORDER BY\n\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?property ?value ?valueLabel WHERE {\n  <https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8> ?property ?value .\n  OPTIONAL { ?value rdfs:label ?valueLabel . }\n}\nORDER BY ?property", "q3": "# Keyword utilizzate: DISTINCT, OPTIONAL, ORDER BY\n\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT DISTINCT ?subject ?prop ?subjLabel WHERE {\n  ?subject ?prop <https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8> .\n  OPTIONAL { ?subject rdfs:label ?subjLabel . }\n}\nORDER BY ?prop", "q4": "# Keyword utilizzate: DISTINCT\n\nSELECT DISTINCT ?p WHERE {\n  <https://w3id.org/arco/resource/ArchaeologicalProperty/0800675608> ?p <https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675608-alternative-1> .\n}", "q5": "# Keyword utilizzate: DISTINCT, FILTER, ORDER BY\n\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX a-loc: <https://w3id.org/arco/ontology/location/>\nSELECT DISTINCT ?bene ?beneLabel WHERE {\n  ?bene a-loc:hasTimeIndexedTypedLocation ?titl ;\n        rdfs:label ?beneLabel .\n  ?titl a-loc:atSite <https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8> .\n  FILTER(lang(?beneLabel) = \"it\")\n}\nORDER BY ?bene", "q6": "# Keyword utilizzate: OPTIONAL, ORDER BY\n\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?property ?value ?valueLabel WHERE {\n  <https://w3id.org/arco/resource/ArchaeologicalProperty/0800675608> ?property ?value .\n  OPTIONAL { ?value rdfs:label ?valueLabel . }\n}\nORDER BY ?property", "q7": "# Keyword utilizzate: DISTINCT, FILTER, REGEX, LIMIT\n\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT DISTINCT ?bene ?label WHERE {\n  ?bene rdfs:label ?label .\n  FILTER regex(?label, \"chirurg|bisturi|specillo|scalpello|Eutyches|strumentario\", \"i\")\n}\nLIMIT 100", "q8": "# Keyword utilizzate: UNION, DISTINCT, ORDER BY, LIMIT\n\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT DISTINCT ?direction ?prop ?other WHERE {\n  { <https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8> ?prop ?other . BIND(\"uscente\" AS ?direction) }\n  UNION\n  { ?other ?prop <https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8> . BIND(\"entrante\" AS ?direction) }\n}\nORDER BY ?direction LIMIT 200"};
+function buildUrl(q) {
+  const ep = (document.getElementById('endpoint').value || 'https://dati.cultura.gov.it/sparql').trim();
+  const fmt = document.getElementById('format').value;
+  return ep + '?query=' + encodeURIComponent(q) + '&format=' + encodeURIComponent(fmt);
+}
+function runArco(id) {
+  window.open(buildUrl(document.getElementById(id).value), '_blank', 'noopener');
+}
+function openYasgui(id) {
+  const q = document.getElementById(id).value;
+  window.open('https://yasgui.org/#query=' + encodeURIComponent(q), '_blank', 'noopener');
+}
+function copyQ(id, btn) {
+  navigator.clipboard.writeText(document.getElementById(id).value).then(() => {
+    const t = btn.textContent; btn.textContent = 'Copiato ✓';
+    setTimeout(() => btn.textContent = t, 1200);
+  });
+}
+function resetQ(id) {
+  document.getElementById(id).value = ORIG[id];
+}
+</script>
+</body>
+</html>

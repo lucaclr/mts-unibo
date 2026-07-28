@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progetto GEPID — L'argomento</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="mark">GEPID</span><span class="sub">Progetto</span></a>
+      <button class="nav-toggle" aria-label="Apri menu">☰</button>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="topic.html">Argomento</a>
+        <a href="methodology.html">Metodologia</a>
+        <a href="sparql.html">SPARQL</a>
+        <a href="prompts.html">Prompt e LLM</a>
+        <a href="challenges.html">Sfide</a>
+        <a href="report.html">Relazione</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Sezione · Contesto</p>
+      <h1>La <span class="accent">Domus del Chirurgo</span></h1>
+      <p class="lede">Il sito archeologico che abbiamo scelto di indagare e perché è un caso interessante per il Web dei dati.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">01</span>Che cos'è</h2>
+      <hr class="rule">
+      <p>
+        La <a href="https://it.wikipedia.org/wiki/Domus_del_chirurgo" target="_blank" rel="noopener">Domus del Chirurgo</a>
+        è un'abitazione romana della seconda metà del II secolo d.C., scoperta nel 1989 a Rimini in Piazza Luigi Ferrari
+        e aperta al pubblico nel 2007. Il complesso, esteso su circa 700 m², conserva una stratificazione che va dall'età
+        tardo-repubblicana fino all'alto Medioevo. La domus fu distrutta da un incendio verso la metà del III secolo d.C.
+      </p>
+      <p>
+        Il nome deriva dal ritrovamento più eccezionale: un corredo di circa <strong>150 strumenti chirurgici</strong>,
+        una delle serie più complete di età romana. Insieme ai mortai per i farmaci, indica che l'ultimo proprietario era
+        un medico-chirurgo, identificato con il nome di <strong>Eutyches</strong>, probabilmente di formazione ellenica e
+        forse medico militare. Tra i pavimenti spicca il mosaico con <em>Orfeo</em>; gli ambienti erano decorati da affreschi
+        e da un raffinato pannello in vetro con pesci. I reperti sono oggi conservati nella sezione archeologica del
+        <a href="https://www.comune.rimini.it/vivere-il-comune/luoghi/area-archeologica/domus-del-chirurgo" target="_blank" rel="noopener">Museo della Città di Rimini</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2><span class="num">02</span>Perché è un buon caso di studio</h2>
+      <hr class="rule">
+      <p>
+        È un sito di altissima notorietà, ben documentato sul Web aperto
+        (<a href="https://it.wikipedia.org/wiki/Domus_del_chirurgo" target="_blank" rel="noopener">Wikipedia</a>,
+        <a href="https://www.wikidata.org/wiki/Q3713399" target="_blank" rel="noopener">Wikidata Q3713399</a>).
+        Proprio per questo è ideale per mettere alla prova un knowledge graph del patrimonio: ci si aspetterebbe una
+        rappresentazione ricca e interconnessa. Come mostra la <a href="methodology.html">metodologia</a>, la realtà in
+        ArCo è diversa — ed è qui che nasce il <em>gap</em> del progetto.
+      </p>
+    </section>
+
+    <section>
+      <h2><span class="num">03</span>Fonti dati</h2>
+      <hr class="rule">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Fonte</th><th>Cosa fornisce</th><th>Accesso</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><a href="https://w3id.org/arco" target="_blank" rel="noopener">ArCo</a></td>
+              <td>Patrimonio culturale italiano (catalogo MiC/ICCD). Fonte principale dell'indagine.</td>
+              <td><a href="https://dati.cultura.gov.it/sparql" target="_blank" rel="noopener">dati.cultura.gov.it/sparql</a></td>
+            </tr>
+            <tr>
+              <td><a href="https://www.wikidata.org/wiki/Q3713399" target="_blank" rel="noopener">Wikidata</a></td>
+              <td>Dati strutturati di confronto (item Q3713399).</td>
+              <td><a href="https://query.wikidata.org/sparql" target="_blank" rel="noopener">query.wikidata.org/sparql</a></td>
+            </tr>
+            <tr>
+              <td><a href="https://it.wikipedia.org/wiki/Domus_del_chirurgo" target="_blank" rel="noopener">Wikipedia (it)</a></td>
+              <td>Conoscenza narrativa di riferimento (ground truth qualitativa).</td>
+              <td>web</td>
+            </tr>
+            <tr>
+              <td><a href="https://catalogo.beniculturali.it/detail/ArchaeologicalProperty/0800675608" target="_blank" rel="noopener">Catalogo Generale dei Beni Culturali</a></td>
+              <td>Schede catalografiche dei singoli reperti.</td>
+              <td>web</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div><strong>Progetto GEPID</strong> · Università di Bologna<br>
+      <span class="small">Tutto il codice e il materiale sono pubblicati su <a href="#">GitHub</a>.</span></div>
+      <div class="small">Sito statico realizzato per GitHub Pages.</div>
+    </div>
+  </footer>
+  <script src="main.js"></script>
+</body>
+</html>

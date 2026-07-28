@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progetto GEPID — Home</title>
+  <meta name="description" content="Progetto GEPID: la Domus del Chirurgo di Rimini nel knowledge graph ArCo, fra lacune di rappresentazione e Large Language Models.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="mark">GEPID</span><span class="sub">Progetto</span></a>
+      <button class="nav-toggle" aria-label="Apri menu">☰</button>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="topic.html">Argomento</a>
+        <a href="methodology.html">Metodologia</a>
+        <a href="sparql.html">SPARQL</a>
+        <a href="prompts.html">Prompt e LLM</a>
+        <a href="challenges.html">Sfide</a>
+        <a href="report.html">Relazione</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Knowledge Graph · Web Semantico · LLM</p>
+      <h1>La Domus del Chirurgo <span class="accent">e il suo gap</span> in ArCo</h1>
+
+      <p class="lede">
+        Questo progetto, sviluppato per il corso
+        <a href="https://www.unibo.it" target="_blank" rel="noopener">GEPID — Università di Bologna</a>,
+        indaga come la <a href="https://it.wikipedia.org/wiki/Domus_del_chirurgo" target="_blank" rel="noopener">Domus del Chirurgo</a>
+        di Rimini sia rappresentata nel knowledge graph del patrimonio culturale italiano
+        <a href="https://w3id.org/arco" target="_blank" rel="noopener">ArCo</a>.
+        Esplorando l'<a href="https://dati.cultura.gov.it/sparql" target="_blank" rel="noopener">endpoint SPARQL</a>
+        abbiamo individuato un <em>gap</em>: il sito archeologico è modellato come un luogo quasi vuoto,
+        collegato in modo solo indiretto a cinque reperti minori, mentre gli elementi che lo rendono celebre —
+        il corredo di circa 150 strumenti chirurgici e il medico <strong>Eutyches</strong> — sono del tutto assenti dal grafo.
+        Abbiamo poi studiato come diversi
+        <a href="https://it.wikipedia.org/wiki/Modello_linguistico_di_grandi_dimensioni" target="_blank" rel="noopener">Large Language Models</a>
+        si comportano quando viene chiesto loro di ragionare su questa lacuna e di provare a colmarla.
+      </p>
+    </section>
+
+    <section>
+      <h2><span class="num">01</span>Esplora il progetto</h2>
+      <hr class="rule">
+      <div class="cards">
+        <a class="card" href="topic.html">
+          <span class="k">Sezione</span><span class="t">L'argomento</span>
+          <span class="d">La Domus del Chirurgo, Eutyches e il contesto archeologico.</span>
+        </a>
+        <a class="card" href="methodology.html">
+          <span class="k">Sezione</span><span class="t">Metodologia</span>
+          <span class="d">Come abbiamo individuato il gap, passo dopo passo.</span>
+        </a>
+        <a class="card" href="sparql.html">
+          <span class="k">Passi</span><span class="t">Query SPARQL</span>
+          <span class="d">Tutte le query eseguite, con keyword e risultati reali.</span>
+        </a>
+        <a class="card" href="prompts.html">
+          <span class="k">Passi</span><span class="t">Prompt e LLM</span>
+          <span class="d">Le tre tecniche di prompting e il confronto fra modelli.</span>
+        </a>
+        <a class="card" href="challenges.html">
+          <span class="k">Sezione</span><span class="t">Sfide</span>
+          <span class="d">Gli ostacoli incontrati e come li abbiamo affrontati.</span>
+        </a>
+        <a class="card" href="report.html">
+          <span class="k">Sezione</span><span class="t">Relazione</span>
+          <span class="d">Il resoconto completo del lavoro svolto.</span>
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="num">02</span>Il team</h2>
+      <hr class="rule">
+      <div class="todo">
+        <p>Inserite qui i nomi reali del gruppo. Una scheda per persona; potete collegare ogni nome a GitHub, LinkedIn o alla pagina universitaria.</p>
+      </div>
+      <div class="team">
+        <div class="member"><div class="name">Membro Uno</div><div class="role">Ruolo / contributo</div><a href="#">github.com/utente</a></div>
+        <div class="member"><div class="name">Membro Due</div><div class="role">Ruolo / contributo</div><a href="#">github.com/utente</a></div>
+        <div class="member"><div class="name">Membro Tre</div><div class="role">Ruolo / contributo</div><a href="#">github.com/utente</a></div>
+        <div class="member"><div class="name">Membro Quattro</div><div class="role">Ruolo / contributo</div><a href="#">github.com/utente</a></div>
+      </div>
+      <div class="note" style="margin-top:18px;">
+        <strong>Promemoria dalle linee guida:</strong> un gruppo di 4 deve confrontare almeno 2 LLM;
+        un gruppo con più di 4 membri almeno 3.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div><strong>Progetto GEPID</strong> · Università di Bologna<br>
+      <span class="small">Tutto il codice e il materiale sono pubblicati su <a href="#">GitHub</a>.</span></div>
+      <div class="small">Sito statico realizzato per GitHub Pages.</div>
+    </div>
+  </footer>
+  <script src="main.js"></script>
+</body>
+</html>

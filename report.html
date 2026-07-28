@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progetto GEPID — Relazione</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="mark">GEPID</span><span class="sub">Progetto</span></a>
+      <button class="nav-toggle" aria-label="Apri menu">☰</button>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="topic.html">Argomento</a>
+        <a href="methodology.html">Metodologia</a>
+        <a href="sparql.html">SPARQL</a>
+        <a href="prompts.html">Prompt e LLM</a>
+        <a href="challenges.html">Sfide</a>
+        <a href="report.html">Relazione</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="hero">
+      <p class="eyebrow">Sezione · Resoconto completo</p>
+      <h1>La <span class="accent">relazione</span></h1>
+      <p class="lede">Resoconto finale del progetto sulla Domus del Chirurgo: esplorazione SPARQL del Knowledge Graph ArCo, individuazione del gap, uso comparativo degli LLM e proposta RDF di arricchimento.</p>
+    </section>
+
+    <section>
+      <div class="note"><strong>Struttura richiesta.</strong> La relazione include argomento, metodologia, query SPARQL, identificazione del gap, prompt completi, confronto fra modelli, triple RDF prodotte, verifica, sfide e sviluppi futuri.</div>
+    </section>
+
+    <section>
+      <h2><span class="num">01</span>Argomento selezionato</h2>
+      <hr class="rule">
+      <p>Il progetto analizza la <a href="topic.html">Domus del Chirurgo</a> di Rimini nel Knowledge Graph ArCo. Il caso è rilevante perché il sito è culturalmente noto per la narrazione archeologica legata alla medicina romana, al chirurgo Eutyches e al corredo di strumenti chirurgici, ma questa ricchezza narrativa non emerge con la stessa intensità come struttura RDF interrogabile.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">02</span>Knowledge Graph e strumenti</h2>
+      <hr class="rule">
+      <p>Il Knowledge Graph principale è ArCo, interrogato tramite endpoint SPARQL pubblico. Il lavoro ha usato una strategia di vocabulary discovery: ricerca per etichette, ispezione dei tipi, analisi delle triple uscenti e entranti, verifica delle relazioni di localizzazione e controllo delle assenze significative.</p>
+      <p>Gli strumenti usati sono: endpoint SPARQL ArCo, YASGUI per l'esecuzione delle query, editor testuale per il sito statico, validazione Turtle con RDFLib e confronto tra due LLM: ChatGPT 5.5 extended e Gemini 3.5 extended.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">03</span>Individuazione del gap</h2>
+      <hr class="rule">
+      <p>Il gap è stato individuato tramite una sequenza di query documentata nella pagina <a href="sparql.html">SPARQL</a>. Le query hanno mostrato che il sito ArCo della Domus del Chirurgo è presente, ma povero di relazioni descrittive; dal sito si raggiunge un numero limitato di beni tramite localizzazione alternativa; il bene <code>0800675608</code> contiene un riferimento testuale alla Domus, ma tale informazione non è pienamente valorizzata come relazione RDF diretta e navigabile.</p>
+      <p>Le ricerche con stringhe come <code>chirurg*</code>, <code>bisturi</code>, <code>specillo</code>, <code>scalpello</code>, <code>Eutyches</code> e <code>strumentario</code> non hanno restituito risorse RDF pertinenti al caso, ma soprattutto falsi positivi lessicali. Questo ha portato a formulare un gap relazionale e narrativo: il KG contiene alcuni nodi utili, ma non modella adeguatamente la conoscenza che rende il caso culturalmente significativo.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">04</span>Query SPARQL</h2>
+      <hr class="rule">
+      <p>La pagina <a href="sparql.html">SPARQL</a> documenta le query principali e i risultati. Il progetto copre le keyword obbligatorie <code>OPTIONAL</code>, <code>DISTINCT</code>, <code>UNION</code>, <code>FILTER</code>, <code>REGEX</code>, <code>LIMIT</code> e <code>ORDER BY</code>. Le query non sono decorative: servono a dimostrare cosa il KG contiene, cosa collega indirettamente e cosa non emerge come risorsa RDF.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">05</span>Metodologia LLM</h2>
+      <hr class="rule">
+      <p>La parte LLM è stata condotta come sequenza di lavoro: per ogni prompt sono stati prodotti due output, uno con ChatGPT 5.5 extended e uno con Gemini 3.5 extended. Ogni coppia di output è stata analizzata prima di passare al prompt successivo.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Passaggio</th><th>Tecnica</th><th>Scopo</th><th>Decisione prodotta</th></tr></thead>
+        <tbody>
+          <tr><td>A</td><td>Zero-shot</td><td>Estrarre conoscenza candidata senza esempi.</td><td>Separare fatti, inferenze e ipotesi; evitare URI ArCo non verificati.</td></tr>
+          <tr><td>B</td><td>Few-shot</td><td>Trasformare la conoscenza in Turtle usando esempi.</td><td>Combinare Turtle minimale e metadocumentazione.</td></tr>
+          <tr><td>C</td><td>Chain-of-Thought controllato</td><td>Rivedere gap, classi, proprietà e rischi.</td><td>Introdurre asserzioni di arricchimento con confidenza e verifica.</td></tr>
+          <tr><td>D</td><td>Validazione</td><td>Controllare Turtle e coerenza semantica.</td><td>Distinguere triple accettate, suggerite e da verificare.</td></tr>
+        </tbody>
+      </table></div>
+      <p>I prompt completi sono nella pagina <a href="prompts.html">Prompt e LLM</a> e nella cartella <code>prompts/</code>. La pagina riporta separatamente, per ciascun prompt, l'output di ChatGPT, l'output di Gemini, il confronto e la decisione metodologica.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">06</span>Confronto fra ChatGPT e Gemini</h2>
+      <hr class="rule">
+      <p>ChatGPT 5.5 extended è risultato più prudente: distingue meglio tra fatto supportato, inferenza e ipotesi, e tende a non creare conoscenza RDF oltre ciò che è motivabile. Gemini 3.5 extended è risultato più ricco nella modellazione: propone sottoclassi, sottoproprietà, metadati di confidenza e allineamenti esterni, ma richiede maggiore revisione umana.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Criterio</th><th>ChatGPT 5.5 extended</th><th>Gemini 3.5 extended</th><th>Scelta finale</th></tr></thead>
+        <tbody>
+          <tr><td>Accuratezza</td><td>Alta prudenza e chiara classificazione delle asserzioni.</td><td>Buona, ma più incline ad ampliare il contesto.</td><td>Base epistemica da ChatGPT.</td></tr>
+          <tr><td>Vocabolario RDF</td><td>Uso sobrio di proprietà locali.</td><td>Maggiore uso di <code>l0</code>, <code>a-cd</code>, <code>dcterms</code>, <code>owl</code>.</td><td>Integrazione controllata.</td></tr>
+          <tr><td>Turtle</td><td>Minimale e stabile.</td><td>Più completo, ma da normalizzare.</td><td>File finale unico validato.</td></tr>
+          <tr><td>Rischio di allucinazione</td><td>Basso-medio.</td><td>Medio.</td><td>Metadati di confidenza e stato di verifica.</td></tr>
+          <tr><td>Utilità didattica</td><td>Ottimo per spiegare la prudenza metodologica.</td><td>Ottimo per arricchire il modello RDF e il report.</td><td>Combinazione selettiva.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section>
+      <h2><span class="num">07</span>Triple RDF prodotte</h2>
+      <hr class="rule">
+      <p>Il file finale <a href="rdf/domus_enrichment.ttl"><code>rdf/domus_enrichment.ttl</code></a> contiene una piccola estensione RDFS locale e le triple di arricchimento. La soluzione non crea URI ArCo fittizi e non enumera arbitrariamente i singoli strumenti chirurgici.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Elemento RDF</th><th>Stato</th><th>Funzione</th></tr></thead>
+        <tbody>
+          <tr><td><code>domus-onto:hasArchaeologicalProvenanceSite</code></td><td>Accettata nel progetto</td><td>Rende navigabile il rapporto tra bene archeologico e sito.</td></tr>
+          <tr><td><code>domus:RomanSurgery</code> e <code>domus:RomanMedicine</code></td><td>Suggerite</td><td>Rappresentano temi culturali utili all'interrogazione.</td></tr>
+          <tr><td><code>domus:SurgicalInstrumentarium</code></td><td>Suggerita</td><td>Modella il corredo come gruppo, senza inventare 150 risorse individuali.</td></tr>
+          <tr><td><code>domus:Eutyches</code></td><td>Da verificare</td><td>Figura narrativa rilevante, non trovata come risorsa ArCo dalle query.</td></tr>
+          <tr><td><code>domus-onto:EnrichmentAssertion</code></td><td>Accettata come metadocumentazione locale</td><td>Documenta evidenza, confidenza e stato di verifica.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section>
+      <h2><span class="num">08</span>Verifica</h2>
+      <hr class="rule">
+      <p>La verifica è stata organizzata su due livelli. Il primo è sintattico: il Turtle è stato validato localmente con RDFLib e il parsing ha letto 113 triple senza errori. Il secondo è semantico: le query nella cartella <code>sparql-checks/</code> servono a controllare tipi, duplicazioni, assenza di Eutyches, falsi positivi lessicali e allineamento con Wikidata.</p>
+      <p>La validazione non trasforma le triple suggerite in fatti certi. Al contrario, consente di rendere chiaro quali asserzioni siano solide, quali siano utili ma ancora propositive e quali richiedano fonti esterne o ulteriori interrogazioni.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">09</span>Sfide incontrate</h2>
+      <hr class="rule">
+      <p>Le sfide principali sono state: evitare falsi positivi nelle ricerche per stringa; non confondere sito, bene catalografico e narrazione museale; evitare URI ArCo inventati; rappresentare il corredo chirurgico senza creare singoli strumenti non verificati; usare gli LLM senza attribuire loro valore probatorio autonomo.</p>
+      <p>La soluzione adottata è stata una modellazione locale, parsimoniosa e metadocumentata, con separazione fra triple accettate, suggerite e da verificare.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">10</span>Conclusioni e sviluppi futuri</h2>
+      <hr class="rule">
+      <p>Il progetto mostra che SPARQL e LLM possono essere usati in modo complementare. SPARQL dimostra il gap; gli LLM aiutano a formularlo e a progettare una proposta RDF; la verifica impedisce che l'arricchimento diventi arbitrario.</p>
+      <p>Gli sviluppi futuri riguardano la verifica bibliografica di Eutyches, il controllo dell'allineamento Wikidata, la ricerca di eventuali schede catalografiche dei singoli strumenti e l'eventuale trasformazione del gruppo <code>SurgicalInstrumentarium</code> in una struttura più granulare solo quando esistano URI o dati verificabili.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">11</span>Riferimenti e link</h2>
+      <hr class="rule">
+      <ul>
+        <li><a href="https://dati.cultura.gov.it/sparql" target="_blank" rel="noopener">Endpoint SPARQL dati.cultura.gov.it</a></li>
+        <li><a href="https://w3id.org/arco" target="_blank" rel="noopener">ArCo Knowledge Graph</a></li>
+        <li><a href="https://catalogo.beniculturali.it/detail/ArchaeologicalProperty/0800675608" target="_blank" rel="noopener">Scheda catalografica 0800675608</a></li>
+        <li><a href="https://www.wikidata.org/wiki/Q3713399" target="_blank" rel="noopener">Domus del Chirurgo su Wikidata</a></li>
+        <li><a href="https://www.w3.org/TR/sparql11-query/" target="_blank" rel="noopener">SPARQL 1.1 Query Language</a></li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div><strong>Progetto GEPID</strong> · Università di Bologna<br>
+      <span class="small">Tutto il codice e il materiale sono pubblicati su <a href="#">GitHub</a>.</span></div>
+      <div class="small">Sito statico realizzato per GitHub Pages.</div>
+    </div>
+  </footer>
+  <script src="main.js"></script>
+</body>
+</html>

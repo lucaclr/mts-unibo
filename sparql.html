@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progetto GEPID — Query SPARQL</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="mark">GEPID</span><span class="sub">Progetto</span></a>
+      <button class="nav-toggle" aria-label="Apri menu">&#9776;</button>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="topic.html">Argomento</a>
+        <a href="methodology.html">Metodologia</a>
+        <a href="sparql.html">SPARQL</a>
+        <a href="prompts.html">Prompt e LLM</a>
+        <a href="challenges.html">Sfide</a>
+        <a href="report.html">Relazione</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Passi metodologici &middot; Interrogazione</p>
+      <h1>Query <span class="accent">SPARQL</span></h1>
+      <p class="lede">Tutte le query eseguite sull'endpoint di <a href="https://dati.cultura.gov.it/sparql" target="_blank" rel="noopener">ArCo</a>. Per ciascuna: le keyword usate e il perch&eacute;, il codice, un link che la esegue sull'endpoint e un commento ai risultati.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">00</span>Copertura delle keyword obbligatorie</h2>
+      <hr class="rule">
+      <p>Le query qui sotto, prese insieme, esercitano tutte le keyword richieste dalle linee guida.</p>
+      <div class="pills">
+        <span class="pill done">OPTIONAL</span>
+        <span class="pill done">DISTINCT</span>
+        <span class="pill done">UNION</span>
+        <span class="pill done">FILTER</span>
+        <span class="pill done">REGEX</span>
+        <span class="pill done">LIMIT</span>
+        <span class="pill done">ORDER BY</span>
+      </div>
+      <div class="note">Il link <strong>&#9654; Esegui su ArCo</strong> apre l'endpoint con la query gi&agrave; compilata. Su un endpoint Virtuoso pubblico i tempi di risposta possono variare; se una query va in timeout, riprovare o aggiungere/abbassare il <code>LIMIT</code>.</div>
+    </section>
+
+    <section>
+      <h2><span class="num">Q1</span>Ricerca per etichetta</h2>
+      <hr class="rule">
+      <div class="kwbox">
+        <span class="lbl">Keyword utilizzate</span>
+        <div class="pills"><span class="pill done">DISTINCT</span><span class="pill done">FILTER</span><span class="pill done">REGEX</span><span class="pill done">LIMIT</span></div>
+        <p class="why">Non conoscendo in anticipo l'URI della Domus, usiamo <strong>REGEX</strong> dentro un <strong>FILTER</strong> per cercarla nelle <code>rdfs:label</code> (l'opzione <code>"i"</code> rende la ricerca case-insensitive). <strong>DISTINCT</strong> elimina i duplicati generati dalle etichette multilingua, mentre <strong>LIMIT</strong> &egrave; una protezione: la regex scansiona tutte le label del grafo.</p>
+      </div>
+      <figure class="code">
+        <figcaption>query-01-ricerca.rq <span class="tag">DISTINCT &middot; FILTER &middot; REGEX &middot; LIMIT</span></figcaption>
+<pre><code><span class="pre">PREFIX</span> rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
+<span class="kw">SELECT</span> <span class="kw">DISTINCT</span> <span class="var">?entity</span> <span class="var">?label</span> <span class="kw">WHERE</span> {
+  <span class="var">?entity</span> rdfs:label <span class="var">?label</span> .
+  <span class="kw">FILTER</span> <span class="kw">regex</span>(<span class="var">?label</span>, <span class="str">"domus del chirurgo"</span>, <span class="str">"i"</span>)
+}
+<span class="kw">LIMIT</span> 50</code></pre>
+      </figure>
+      <a class="runlink" href="https://dati.cultura.gov.it/sparql?query=PREFIX%20rdfs%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E%0ASELECT%20DISTINCT%20%3Fentity%20%3Flabel%20WHERE%20%7B%0A%20%20%3Fentity%20rdfs%3Alabel%20%3Flabel%20.%0A%20%20FILTER%20regex%28%3Flabel%2C%20%22domus%20del%20chirurgo%22%2C%20%22i%22%29%0A%7D%0ALIMIT%2050&format=text%2Fhtml" target="_blank" rel="noopener">Esegui su ArCo</a>
+      <p><strong>Risultato (estratto).</strong></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>entity</th><th>label</th></tr></thead>
+        <tbody>
+          <tr><td><code>arco/resource/Site/3416&hellip;</code></td><td>"Domus del Chirurgo" &mdash; sito ArCo</td></tr>
+          <tr><td><code>luoghi/&hellip;/CulturalInstituteOrSite/102284</code></td><td>"Domus del Chirurgo"@it &mdash; record Luoghi</td></tr>
+          <tr><td><code>luoghi/&hellip;/Site/Sede_di_102284</code></td><td>"Sede di Domus del Chirurgo"@it</td></tr>
+          <tr><td><code>luoghi/&hellip;/Geometry/Coordinate_&hellip;_102284</code></td><td>coordinate geografiche</td></tr>
+          <tr><td><code>eventi/&hellip;/CulturalEvent/20894</code></td><td>"Apertura cantieri di restauro: la domus del Chirurgo&hellip;"</td></tr>
+        </tbody>
+      </table></div>
+      <div class="rescomment">
+        <span class="lbl">Commento ai risultati</span>
+        <p>La stessa Domus compare con <strong>pi&ugrave; URI</strong>: le due &laquo;ancore&raquo; sono il sito ArCo e il record MiBACT&ndash;Luoghi <code>102284</code>, attorniati da nodi-satellite (sede, indirizzo, coordinate, ruoli) e da un evento di restauro. La <strong>frammentazione</strong> dell'identit&agrave; emerge gi&agrave; al primo passo.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="num">Q2</span>Ritratto del nodo-sito</h2>
+      <hr class="rule">
+      <div class="kwbox">
+        <span class="lbl">Keyword utilizzate</span>
+        <div class="pills"><span class="pill done">OPTIONAL</span><span class="pill done">ORDER BY</span></div>
+        <p class="why">Vogliamo tutte le propriet&agrave; uscenti del sito. <strong>OPTIONAL</strong> recupera l'etichetta leggibile dei valori che sono a loro volta risorse, senza scartare le triple il cui valore &egrave; un letterale o non ha label. <strong>ORDER BY</strong> raggruppa le propriet&agrave; per una lettura ordinata.</p>
+      </div>
+      <figure class="code">
+        <figcaption>query-02-sito-uscenti.rq <span class="tag">OPTIONAL &middot; ORDER BY</span></figcaption>
+<pre><code><span class="pre">PREFIX</span> rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
+<span class="kw">SELECT</span> <span class="var">?property</span> <span class="var">?value</span> <span class="var">?valueLabel</span> <span class="kw">WHERE</span> {
+  &lt;https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8&gt; <span class="var">?property</span> <span class="var">?value</span> .
+  <span class="kw">OPTIONAL</span> { <span class="var">?value</span> rdfs:label <span class="var">?valueLabel</span> . }
+}
+<span class="kw">ORDER BY</span> <span class="var">?property</span></code></pre>
+      </figure>
+      <a class="runlink" href="https://dati.cultura.gov.it/sparql?query=PREFIX%20rdfs%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E%0ASELECT%20%3Fproperty%20%3Fvalue%20%3FvalueLabel%20WHERE%20%7B%0A%20%20%3Chttps%3A%2F%2Fw3id.org%2Farco%2Fresource%2FSite%2F341671000c872aa799b1e99ae08ca1e8%3E%20%3Fproperty%20%3Fvalue%20.%0A%20%20OPTIONAL%20%7B%20%3Fvalue%20rdfs%3Alabel%20%3FvalueLabel%20.%20%7D%0A%7D%0AORDER%20BY%20%3Fproperty&format=text%2Fhtml" target="_blank" rel="noopener">Esegui su ArCo</a>
+      <p><strong>Risultato.</strong> Solo cinque propriet&agrave;:</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>property</th><th>value</th></tr></thead>
+        <tbody>
+          <tr><td><code>cis:siteAddress</code></td><td>"ITALIA, Emilia-Romagna, RN, Rimini, RIMINI"</td></tr>
+          <tr><td><code>rdf:type</code></td><td><code>cis:Site</code> (Sede)</td></tr>
+          <tr><td><code>a-loc:hasSiteType</code></td><td><code>SiteType/domus</code></td></tr>
+          <tr><td><code>rdfs:label</code></td><td>"Domus del Chirurgo"</td></tr>
+          <tr><td><code>l0:name</code></td><td>"Domus del Chirurgo"</td></tr>
+        </tbody>
+      </table></div>
+      <div class="rescomment">
+        <span class="lbl">Commento ai risultati</span>
+        <p>Il nodo che <em>dovrebbe</em> rappresentare il sito &egrave; <strong>quasi vuoto</strong>: tipo, indirizzo ed etichetta, nient'altro. Nessuna datazione, descrizione, storia o immagine per uno dei siti romani pi&ugrave; noti d'Italia. &Egrave; il primo, forte indizio del gap.
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="num">Q3</span>Chi punta al sito (entranti)</h2>
+      <hr class="rule">
+      <div class="kwbox">
+        <span class="lbl">Keyword utilizzate</span>
+        <div class="pills"><span class="pill done">DISTINCT</span><span class="pill done">OPTIONAL</span><span class="pill done">ORDER BY</span></div>
+        <p class="why">Per scoprire ci&ograve; che &egrave; collegato al sito invertiamo la direzione: il sito &egrave; ora <em>oggetto</em>. <strong>DISTINCT</strong> deduplica le righe doppie dovute alle label multilingua; <strong>OPTIONAL</strong> tiene anche i soggetti privi di etichetta; <strong>ORDER BY ?prop</strong> raggruppa per tipo di relazione, separando i <code>sameAs</code> dagli <code>atSite</code>.</p>
+      </div>
+      <figure class="code">
+        <figcaption>query-03-sito-entranti.rq <span class="tag">DISTINCT &middot; OPTIONAL &middot; ORDER BY</span></figcaption>
+<pre><code><span class="pre">PREFIX</span> rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
+<span class="kw">SELECT</span> <span class="kw">DISTINCT</span> <span class="var">?subject</span> <span class="var">?prop</span> <span class="var">?subjLabel</span> <span class="kw">WHERE</span> {
+  <span class="var">?subject</span> <span class="var">?prop</span> &lt;https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8&gt; .
+  <span class="kw">OPTIONAL</span> { <span class="var">?subject</span> rdfs:label <span class="var">?subjLabel</span> . }
+}
+<span class="kw">ORDER BY</span> <span class="var">?prop</span></code></pre>
+      </figure>
+      <a class="runlink" href="https://dati.cultura.gov.it/sparql?query=PREFIX%20rdfs%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E%0ASELECT%20DISTINCT%20%3Fsubject%20%3Fprop%20%3FsubjLabel%20WHERE%20%7B%0A%20%20%3Fsubject%20%3Fprop%20%3Chttps%3A%2F%2Fw3id.org%2Farco%2Fresource%2FSite%2F341671000c872aa799b1e99ae08ca1e8%3E%20.%0A%20%20OPTIONAL%20%7B%20%3Fsubject%20rdfs%3Alabel%20%3FsubjLabel%20.%20%7D%0A%7D%0AORDER%20BY%20%3Fprop&format=text%2Fhtml" target="_blank" rel="noopener">Esegui su ArCo</a>
+      <p><strong>Risultato.</strong> Due <code>owl:sameAs</code> (verso <code>Sede_di_102284</code> e <code>Sede_di_104603</code>) e sei <code>TimeIndexedTypedLocation</code> collegati via <code>a-loc:atSite</code>, etichettati &laquo;Altra localizzazione 1 del bene&raquo; (codici <code>08006756xx</code>).</p>
+      <div class="rescomment">
+        <span class="lbl">Commento ai risultati</span>
+        <p>Due risultati decisivi: i <code>sameAs</code> confermano che la Domus ha <strong>tre URI</strong>, e i nodi <code>atSite</code> rivelano che i reperti esistono &mdash; ma sono agganciati in modo <strong>indiretto</strong> e solo come localizzazione <em>alternativa</em>. Ecco perch&eacute; erano invisibili partendo dal sito.
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="num">Q4</span>Quale propriet&agrave; collega bene e localizzazione</h2>
+      <hr class="rule">
+      <div class="kwbox">
+        <span class="lbl">Keyword utilizzate</span>
+        <div class="pills"><span class="pill done">DISTINCT</span></div>
+        <p class="why">Query esplorativa minimale: serve solo a scoprire il <em>nome</em> della propriet&agrave; che lega un bene al suo nodo di localizzazione. <strong>DISTINCT</strong> evita ripetizioni. &Egrave; il passo che spiega perch&eacute; un primo tentativo (con <code>hasCulturalPropertyTimeIndexedTypedLocation</code>) restituiva zero risultati.</p>
+      </div>
+      <figure class="code">
+        <figcaption>query-04-proprieta.rq <span class="tag">DISTINCT</span></figcaption>
+<pre><code><span class="kw">SELECT</span> <span class="kw">DISTINCT</span> <span class="var">?p</span> <span class="kw">WHERE</span> {
+  &lt;https://w3id.org/arco/resource/ArchaeologicalProperty/0800675608&gt; <span class="var">?p</span>
+      &lt;https://w3id.org/arco/resource/TimeIndexedTypedLocation/0800675608-alternative-1&gt; .
+}</code></pre>
+      </figure>
+      <a class="runlink" href="https://dati.cultura.gov.it/sparql?query=SELECT%20DISTINCT%20%3Fp%20WHERE%20%7B%0A%20%20%3Chttps%3A%2F%2Fw3id.org%2Farco%2Fresource%2FArchaeologicalProperty%2F0800675608%3E%20%3Fp%20%3Chttps%3A%2F%2Fw3id.org%2Farco%2Fresource%2FTimeIndexedTypedLocation%2F0800675608-alternative-1%3E%20.%0A%7D&format=text%2Fhtml" target="_blank" rel="noopener">Esegui su ArCo</a>
+      <p><strong>Risultato:</strong> <code>a-loc:hasTimeIndexedTypedLocation</code>.</p>
+      <div class="rescomment">
+        <span class="lbl">Commento ai risultati</span>
+        <p>La catena completa &egrave; dunque <code>bene &rarr; hasTimeIndexedTypedLocation &rarr; TimeIndexedTypedLocation &rarr; atSite &rarr; Site</code>: un legame <strong>a nodo intermedio</strong>, non diretto. Conoscere questa propriet&agrave; sblocca la query successiva.
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="num">Q5</span>I beni collegati al sito</h2>
+      <hr class="rule">
+      <div class="kwbox">
+        <span class="lbl">Keyword utilizzate</span>
+        <div class="pills"><span class="pill done">DISTINCT</span><span class="pill done">FILTER</span><span class="pill done">ORDER BY</span></div>
+        <p class="why">Ora risaliamo dai nodi di localizzazione ai beni veri e propri, percorrendo la catena scoperta in Q4. <strong>FILTER</strong> su <code>lang(?beneLabel)="it"</code> tiene una sola etichetta per bene (evitando le coppie it/en); <strong>DISTINCT</strong> deduplica ulteriormente; <strong>ORDER BY</strong> ordina i beni per codice.</p>
+      </div>
+      <figure class="code">
+        <figcaption>query-05-beni.rq <span class="tag">DISTINCT &middot; FILTER &middot; ORDER BY</span></figcaption>
+<pre><code><span class="pre">PREFIX</span> rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
+<span class="pre">PREFIX</span> a-loc: &lt;https://w3id.org/arco/ontology/location/&gt;
+<span class="kw">SELECT</span> <span class="kw">DISTINCT</span> <span class="var">?bene</span> <span class="var">?beneLabel</span> <span class="kw">WHERE</span> {
+  <span class="var">?bene</span> a-loc:hasTimeIndexedTypedLocation <span class="var">?titl</span> ;
+        rdfs:label <span class="var">?beneLabel</span> .
+  <span class="var">?titl</span> a-loc:atSite &lt;https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8&gt; .
+  <span class="kw">FILTER</span>(lang(<span class="var">?beneLabel</span>) = <span class="str">"it"</span>)
+}
+<span class="kw">ORDER BY</span> <span class="var">?bene</span></code></pre>
+      </figure>
+      <a class="runlink" href="https://dati.cultura.gov.it/sparql?query=PREFIX%20rdfs%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E%0APREFIX%20a-loc%3A%20%3Chttps%3A%2F%2Fw3id.org%2Farco%2Fontology%2Flocation%2F%3E%0ASELECT%20DISTINCT%20%3Fbene%20%3FbeneLabel%20WHERE%20%7B%0A%20%20%3Fbene%20a-loc%3AhasTimeIndexedTypedLocation%20%3Ftitl%20%3B%0A%20%20%20%20%20%20%20%20rdfs%3Alabel%20%3FbeneLabel%20.%0A%20%20%3Ftitl%20a-loc%3AatSite%20%3Chttps%3A%2F%2Fw3id.org%2Farco%2Fresource%2FSite%2F341671000c872aa799b1e99ae08ca1e8%3E%20.%0A%20%20FILTER%28lang%28%3FbeneLabel%29%20%3D%20%22it%22%29%0A%7D%0AORDER%20BY%20%3Fbene&format=text%2Fhtml" target="_blank" rel="noopener">Esegui su ArCo</a>
+      <p><strong>Risultato.</strong> Solo <strong>5 beni</strong>:</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>bene</th><th>etichetta</th></tr></thead>
+        <tbody>
+          <tr><td><code>ArchaeologicalProperty/0800675608</code></td><td>mosaico (met&agrave; II&ndash;III)</td></tr>
+          <tr><td><code>&hellip;/0800675609</code></td><td>bacile (prima met&agrave; III)</td></tr>
+          <tr><td><code>&hellip;/0800675610</code></td><td>capitello corinzio, opera parietale</td></tr>
+          <tr><td><code>&hellip;/0800675611</code></td><td>vasca (prima met&agrave; III)</td></tr>
+          <tr><td><code>&hellip;/0800675612</code></td><td>Ermarco, statua maschile / piede</td></tr>
+        </tbody>
+      </table></div>
+      <div class="rescomment">
+        <span class="lbl">Commento ai risultati</span>
+        <p>Cinque reperti architettonico-decorativi <strong>minori</strong>, tutti come localizzazione <em>alternative-1</em> (mai <em>current</em>): la sede attuale &egrave; il Museo della Citt&agrave;. La collezione &laquo;vera&raquo; della Domus &mdash; mosaico di Orfeo, affreschi, corredo chirurgico &mdash; non &egrave; raggiungibile da qui.
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="num">Q6</span>Ritratto completo di un reperto</h2>
+      <hr class="rule">
+      <div class="kwbox">
+        <span class="lbl">Keyword utilizzate</span>
+        <div class="pills"><span class="pill done">OPTIONAL</span><span class="pill done">ORDER BY</span></div>
+        <p class="why">Per misurare quanto &egrave; ricco il singolo record interroghiamo tutte le propriet&agrave; del mosaico <code>0800675608</code>. <strong>OPTIONAL</strong> recupera le etichette dei valori-risorsa; <strong>ORDER BY ?property</strong> rende leggibile l'elenco, che conta decine di propriet&agrave;.</p>
+      </div>
+      <figure class="code">
+        <figcaption>query-06-reperto.rq <span class="tag">OPTIONAL &middot; ORDER BY</span></figcaption>
+<pre><code><span class="pre">PREFIX</span> rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
+<span class="kw">SELECT</span> <span class="var">?property</span> <span class="var">?value</span> <span class="var">?valueLabel</span> <span class="kw">WHERE</span> {
+  &lt;https://w3id.org/arco/resource/ArchaeologicalProperty/0800675608&gt; <span class="var">?property</span> <span class="var">?value</span> .
+  <span class="kw">OPTIONAL</span> { <span class="var">?value</span> rdfs:label <span class="var">?valueLabel</span> . }
+}
+<span class="kw">ORDER BY</span> <span class="var">?property</span></code></pre>
+      </figure>
+      <a class="runlink" href="https://dati.cultura.gov.it/sparql?query=PREFIX%20rdfs%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E%0ASELECT%20%3Fproperty%20%3Fvalue%20%3FvalueLabel%20WHERE%20%7B%0A%20%20%3Chttps%3A%2F%2Fw3id.org%2Farco%2Fresource%2FArchaeologicalProperty%2F0800675608%3E%20%3Fproperty%20%3Fvalue%20.%0A%20%20OPTIONAL%20%7B%20%3Fvalue%20rdfs%3Alabel%20%3FvalueLabel%20.%20%7D%0A%7D%0AORDER%20BY%20%3Fproperty&format=text%2Fhtml" target="_blank" rel="noopener">Esegui su ArCo</a>
+      <p><strong>Risultato (estratto).</strong></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>propriet&agrave;</th><th>valore</th></tr></thead>
+        <tbody>
+          <tr><td><code>dc:description</code> / <code>core:description</code></td><td>frammento di mosaico in tessellato monocromo bianco&hellip;</td></tr>
+          <tr><td><code>a-cd:hasDating</code></td><td>datazione "post 141 &ndash; ante 260"</td></tr>
+          <tr><td><code>a-dd:hasMaterialOrTechnique</code></td><td>calcare; opus tessellatum</td></tr>
+          <tr><td><code>foaf:depiction</code></td><td>2 immagini su SigecWeb</td></tr>
+          <tr><td><code>a-cd:hasBibliography</code></td><td>3 voci bibliografiche</td></tr>
+          <tr><td><code>a-cd:historicalInformation</code></td><td>&laquo;&hellip;pertinente ad uno degli ambienti della <strong>Domus del Chirurgo</strong>&hellip;&raquo; (solo testo)</td></tr>
+          <tr><td><code>a-loc:hasCulturalInstituteOrSite</code></td><td><strong>Museo della Citt&agrave; di Rimini</strong> (sede attuale)</td></tr>
+        </tbody>
+      </table></div>
+      <div class="rescomment">
+        <span class="lbl">Commento ai risultati</span>
+        <p>Il record &egrave; <strong>dettagliatissimo</strong> &mdash; l'esatto contrario del nodo-sito. Ma la provenienza dalla Domus &egrave; espressa <strong>solo</strong> nel testo di <code>historicalInformation</code>, non come tripla navigabile. Il problema, quindi, non &egrave; la qualit&agrave; del dato ma l'<strong>interconnessione semantica</strong>.
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="num">Q7</span>Esistono gli strumenti chirurgici in ArCo?</h2>
+      <hr class="rule">
+      <div class="kwbox">
+        <span class="lbl">Keyword utilizzate</span>
+        <div class="pills"><span class="pill done">DISTINCT</span><span class="pill done">FILTER</span><span class="pill done">REGEX</span><span class="pill done">LIMIT</span></div>
+        <p class="why">Il test che d&agrave; il nome al sito. Usiamo <strong>REGEX</strong> con alternative (<code>|</code>) per coprire pi&ugrave; termini del corredo medico in un colpo solo; <strong>FILTER</strong> la applica alle label; <strong>DISTINCT</strong> deduplica e <strong>LIMIT</strong> contiene i numerosi match.</p>
+      </div>
+      <figure class="code">
+        <figcaption>query-07-chirurgico.rq <span class="tag">DISTINCT &middot; FILTER &middot; REGEX &middot; LIMIT</span></figcaption>
+<pre><code><span class="pre">PREFIX</span> rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
+<span class="kw">SELECT</span> <span class="kw">DISTINCT</span> <span class="var">?bene</span> <span class="var">?label</span> <span class="kw">WHERE</span> {
+  <span class="var">?bene</span> rdfs:label <span class="var">?label</span> .
+  <span class="kw">FILTER</span> <span class="kw">regex</span>(<span class="var">?label</span>, <span class="str">"chirurg|bisturi|specillo|scalpello|Eutyches|strumentario"</span>, <span class="str">"i"</span>)
+}
+<span class="kw">LIMIT</span> 100</code></pre>
+      </figure>
+      <a class="runlink" href="https://dati.cultura.gov.it/sparql?query=PREFIX%20rdfs%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E%0ASELECT%20DISTINCT%20%3Fbene%20%3Flabel%20WHERE%20%7B%0A%20%20%3Fbene%20rdfs%3Alabel%20%3Flabel%20.%0A%20%20FILTER%20regex%28%3Flabel%2C%20%22chirurg%7Cbisturi%7Cspecillo%7Cscalpello%7CEutyches%7Cstrumentario%22%2C%20%22i%22%29%0A%7D%0ALIMIT%20100&format=text%2Fhtml" target="_blank" rel="noopener">Esegui su ArCo</a>
+      <p><strong>Risultato.</strong> Solo <em>biblioteche</em> universitarie (&laquo;Facolt&agrave; di medicina e chirurgia&raquo;, &laquo;Istituto di chirurgia generale&raquo;&hellip;), provenienti dal dataset ICCU.</p>
+      <div class="rescomment">
+        <span class="lbl">Commento ai risultati</span>
+        <p>Sono tutti <strong>falsi positivi lessicali</strong>: nessuno strumento chirurgico, nessun &laquo;Eutyches&raquo;. &Egrave; la prova definitiva che il corredo che d&agrave; il nome alla Domus <strong>non esiste come bene</strong> nel grafo. Il rumore della ricerca diventa esso stesso una prova.
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="num">Q8</span>Entranti e uscenti insieme</h2>
+      <hr class="rule">
+      <div class="kwbox">
+        <span class="lbl">Keyword utilizzate</span>
+        <div class="pills"><span class="pill done">UNION</span><span class="pill done">DISTINCT</span><span class="pill done">ORDER BY</span><span class="pill done">LIMIT</span></div>
+        <p class="why">Variante esplorativa che mostra in un'unica risposta entrambe le direzioni. <strong>UNION</strong> unisce le triple in cui il sito &egrave; soggetto (uscenti) e quelle in cui &egrave; oggetto (entranti); <code>BIND</code> etichetta la direzione; <strong>ORDER BY</strong> le separa e <strong>LIMIT</strong> &egrave; una salvaguardia.</p>
+      </div>
+      <figure class="code">
+        <figcaption>query-08-union.rq <span class="tag">UNION &middot; DISTINCT &middot; ORDER BY &middot; LIMIT</span></figcaption>
+<pre><code><span class="pre">PREFIX</span> rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
+<span class="kw">SELECT</span> <span class="kw">DISTINCT</span> <span class="var">?direction</span> <span class="var">?prop</span> <span class="var">?other</span> <span class="kw">WHERE</span> {
+  { &lt;&hellip;/Site/3416&hellip;&gt; <span class="var">?prop</span> <span class="var">?other</span> . <span class="kw">BIND</span>(<span class="str">"uscente"</span> <span class="kw">AS</span> <span class="var">?direction</span>) }
+  <span class="kw">UNION</span>
+  { <span class="var">?other</span> <span class="var">?prop</span> &lt;&hellip;/Site/3416&hellip;&gt; . <span class="kw">BIND</span>(<span class="str">"entrante"</span> <span class="kw">AS</span> <span class="var">?direction</span>) }
+}
+<span class="kw">ORDER BY</span> <span class="var">?direction</span> <span class="kw">LIMIT</span> 200</code></pre>
+      </figure>
+      <a class="runlink" href="https://dati.cultura.gov.it/sparql?query=PREFIX%20rdfs%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E%0ASELECT%20DISTINCT%20%3Fdirection%20%3Fprop%20%3Fother%20WHERE%20%7B%0A%20%20%7B%20%3Chttps%3A%2F%2Fw3id.org%2Farco%2Fresource%2FSite%2F341671000c872aa799b1e99ae08ca1e8%3E%20%3Fprop%20%3Fother%20.%20BIND%28%22uscente%22%20AS%20%3Fdirection%29%20%7D%0A%20%20UNION%0A%20%20%7B%20%3Fother%20%3Fprop%20%3Chttps%3A%2F%2Fw3id.org%2Farco%2Fresource%2FSite%2F341671000c872aa799b1e99ae08ca1e8%3E%20.%20BIND%28%22entrante%22%20AS%20%3Fdirection%29%20%7D%0A%7D%0AORDER%20BY%20%3Fdirection%20LIMIT%20200&format=text%2Fhtml" target="_blank" rel="noopener">Esegui su ArCo</a>
+      <p><strong>Risultato.</strong> Una vista d'insieme: poche triple <em>uscenti</em> (le 5 propriet&agrave; di Q2) e, fra le <em>entranti</em>, solo <code>owl:sameAs</code> e <code>atSite</code>.</p>
+      <div class="rescomment">
+        <span class="lbl">Commento ai risultati</span>
+        <p>Conferma in un colpo solo l'intero quadro: il sito &egrave; povero in uscita e, in entrata, &egrave; toccato unicamente dai collegamenti di identit&agrave; e di localizzazione. Utile come query di sintesi per chiudere l'esplorazione.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div><strong>Progetto GEPID</strong> &middot; Universit&agrave; di Bologna<br>
+      <span class="small">Tutto il codice e il materiale sono pubblicati su <a href="#">GitHub</a>.</span></div>
+      <div class="small">Sito statico realizzato per GitHub Pages.</div>
+    </div>
+  </footer>
+  <script src="main.js"></script>
+</body>
+</html>

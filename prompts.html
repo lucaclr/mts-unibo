@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progetto GEPID — Prompt e LLM</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="mark">GEPID</span><span class="sub">Progetto</span></a>
+      <button class="nav-toggle" aria-label="Apri menu">☰</button>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="topic.html">Argomento</a>
+        <a href="methodology.html">Metodologia</a>
+        <a href="sparql.html">SPARQL</a>
+        <a href="prompts.html">Prompt e LLM</a>
+        <a href="challenges.html">Sfide</a>
+        <a href="report.html">Relazione</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="hero">
+      <p class="eyebrow">Prompt engineering · confronto fra modelli</p>
+      <h1><span class="accent">Prompt</span> e LLM</h1>
+      <p class="lede">La sezione documenta l'uso sequenziale degli LLM nel progetto: per ogni prompt sono riportati il testo inviato, la risposta prodotta da ChatGPT 5.5 extended, la risposta prodotta da Gemini 3.5 extended, il confronto e la decisione progettuale adottata.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">01</span>Obiettivo dell'uso degli LLM</h2>
+      <hr class="rule">
+      <p>Le query SPARQL hanno mostrato che il nodo ArCo della Domus del Chirurgo è presente come sito, ma espone poche relazioni descrittive. Il bene <code>0800675608</code> contiene invece un riferimento testuale alla Domus nel campo delle informazioni storiche. La parte LLM serve a trasformare questo gap in una proposta RDF locale, prudente e verificabile.</p>
+      <p>Il punto centrale è rendere interrogabile una parte della conoscenza che oggi resta soprattutto testuale o narrativa: il collegamento bene-sito, il tema della chirurgia romana, il corredo chirurgico come gruppo di reperti e la figura di Eutyches come entità candidata.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">02</span>Sequenza di lavoro</h2>
+      <hr class="rule">
+      <ol class="steps">
+        <li><h3>Prompt A — zero-shot</h3><p>Estrazione della conoscenza candidata e distinzione tra fatti, inferenze e ipotesi.</p></li>
+        <li><h3>Prompt B — few-shot</h3><p>Trasformazione della conoscenza in Turtle, usando esempi coerenti con il dominio.</p></li>
+        <li><h3>Prompt C — Chain-of-Thought controllato</h3><p>Revisione sintetica del gap, delle classi, delle proprietà e dei rischi.</p></li>
+        <li><h3>Prompt D — validazione</h3><p>Controllo del Turtle e classificazione delle triple in accettate, suggerite e da verificare.</p></li>
+      </ol>
+    </section>
+
+    
+    <section>
+      <h2><span class="num">03</span>Prompt A — zero-shot</h2>
+      <hr class="rule">
+      <p>Il primo prompt individua la conoscenza candidata prima della modellazione RDF. L'obiettivo è separare ciò che le query SPARQL hanno mostrato da ciò che può essere solo proposto come arricchimento locale.</p>
+      <figure class="code"><figcaption>prompts/prompt-a-zero-shot.txt <span class="tag">zero-shot</span></figcaption>
+<pre><code>RUOLO
+Agisci come knowledge engineer prudente nel dominio del patrimonio culturale italiano.
+
+CONTESTO
+Stiamo studiando la Domus del Chirurgo di Rimini nel knowledge graph ArCo. Le query SPARQL mostrano che il nodo ArCo del sito è quasi vuoto: contiene essenzialmente tipo, indirizzo, label e site type. Dal sito si raggiungono solo cinque beni tramite localizzazione alternativa. Il corredo chirurgico, Eutyches e parte della narrazione storico-archeologica non risultano modellati come risorse RDF.
+
+INPUT VERIFICATO
+- URI sito ArCo: https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8
+- URI bene ispezionato: https://w3id.org/arco/resource/ArchaeologicalProperty/0800675608
+- Dal bene 0800675608 emerge, nel campo historicalInformation, un riferimento testuale alla Domus del Chirurgo.
+- Le ricerche SPARQL su label per chirurg*, bisturi, specillo, scalpello, Eutyches e strumentario non hanno restituito beni pertinenti, ma falsi positivi lessicali.
+
+COMPITO
+Estrai solo conoscenza candidata a colmare il gap del KG, distinguendo tra:
+1. fatti direttamente supportati dall&#x27;input;
+2. inferenze prudenti;
+3. ipotesi da verificare su fonti esterne.
+
+OUTPUT RICHIESTO
+Restituisci:
+- elenco delle informazioni utili;
+- entità RDF candidate;
+- relazioni RDF candidate;
+- informazioni da escludere perché non verificabili;
+- breve nota sui rischi di allucinazione.
+
+VINCOLI
+- Non inventare URI ArCo inesistenti.
+- Non creare 150 strumenti individuali se l&#x27;input non li enumera.
+- Non trasformare un fatto narrativo in fatto certo se non è verificato.
+- Preferisci poche triple motivabili a molte triple arbitrarie.
+- Usa italiano formale e conciso.
+</code></pre></figure>
+
+      <details class="note" open>
+        <summary><strong>Output ChatGPT 5.5 extended — Prompt A</strong></summary>
+        <figure class="code"><figcaption>Risposta prodotta <span class="tag">ChatGPT</span></figcaption>
+<pre><code>Fatti supportati:
+- il nodo Site/341671000c872aa799b1e99ae08ca1e8 è riferito alla Domus del Chirurgo;
+- il bene ArchaeologicalProperty/0800675608 contiene nel campo historicalInformation un riferimento testuale alla Domus;
+- le query su chirurg*, bisturi, specillo, scalpello, Eutyches e strumentario non restituiscono risorse RDF pertinenti;
+- il nodo del sito espone soprattutto tipo, indirizzo, label e site type.
+
+Inferenze prudenti:
+- il collegamento bene-sito può essere reso più navigabile con una proprietà locale;
+- Eutyches può essere modellato solo come entità candidata nel namespace locale;
+- il corredo chirurgico può essere rappresentato come gruppo unitario, non come inventario di strumenti;
+- la chirurgia romana può essere modellata come tema culturale.
+
+Entità candidate:
+- domus:Eutyches → domus-onto:HistoricalFigure, da verificare;
+- domus:CorredoChirurgico → domus-onto:FindGroup, da verificare;
+- domus:ChirurgiaRomana → domus-onto:CulturalTheme, da verificare.
+
+Informazioni escluse:
+- numero esatto degli strumenti;
+- singoli strumenti come risorse RDF autonome;
+- identificazione certa di Eutyches come proprietario, medico o abitante;
+- URI ArCo fittizi per entità non trovate nel KG.</code></pre></figure>
+      </details>
+
+      <details class="note" open>
+        <summary><strong>Output Gemini 3.5 extended — Prompt A</strong></summary>
+        <figure class="code"><figcaption>Risposta prodotta <span class="tag">Gemini</span></figcaption>
+<pre><code>Informazioni utili:
+- il record del bene 0800675608 attesta testualmente nel campo storico l&#x27;appartenenza fisica e contestuale alla Domus del Chirurgo di Rimini;
+- il sito è scientificamente e divulgativamente collegato ai temi della chirurgia e della medicina romana;
+- la musealizzazione e la narrazione storica associano il sito a Eutyches e a un corpus di strumenti chirurgici.
+
+Entità candidate:
+- domus:RomanSurgery come soggetto tematico;
+- domus:RomanMedicine come soggetto tematico;
+- domus:SurgicalInstrumentarium come gruppo di reperti nel namespace locale;
+- domus:Eutyches come figura storica o agente narrativo locale.
+
+Relazioni candidate:
+- domus-onto:hasArchaeologicalProvenanceSite per sanare il passaggio da testo libero a URI;
+- domus-onto:hasFindGroup per collegare il sito al gruppo di reperti;
+- domus-onto:hasAssociatedFigure per connettere il sito a Eutyches;
+- owl:sameAs per proporre un allineamento esterno da verificare.
+
+Avvertenza metodologica:
+- i singoli strumenti non devono essere modellati senza URI puntuali;
+- l&#x27;identificazione biografica di Eutyches richiede riscontro bibliografico o catalografico.</code></pre></figure>
+      </details>
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>Criterio</th><th>ChatGPT 5.5 extended</th><th>Gemini 3.5 extended</th></tr></thead>
+        <tbody>
+          <tr><td>Prudenza epistemica</td><td>Distingue in modo netto fatti, inferenze e ipotesi.</td><td>Amplia il contesto narrativo e richiama medicina romana, Eutyches e strumentario.</td></tr>
+<tr><td>Entità candidate</td><td>Propone Eutyches, corredo e chirurgia romana con stato da verificare.</td><td>Propone RomanSurgery, RomanMedicine, SurgicalInstrumentarium ed Eutyches.</td></tr>
+<tr><td>Rischio</td><td>Basso: evita URI ArCo non attestati e singoli strumenti non verificati.</td><td>Medio: più ricco, ma alcune conoscenze richiedono controllo esterno.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><strong>Decisione progettuale.</strong> La struttura di base è stata presa da ChatGPT per mantenere chiara la distinzione tra fatto e ipotesi. Da Gemini sono stati conservati i temi RomanSurgery e RomanMedicine, ma come risorse locali suggerite.</div>
+    </section>
+    <section>
+      <h2><span class="num">04</span>Prompt B — few-shot</h2>
+      <hr class="rule">
+      <p>Il secondo prompt trasforma la conoscenza candidata in Turtle. Gli esempi guidano i modelli verso prefissi espliciti, namespace locale e separazione fra triple accettate, suggerite e da verificare.</p>
+      <figure class="code"><figcaption>prompts/prompt-b-few-shot.txt <span class="tag">few-shot</span></figcaption>
+<pre><code>RUOLO
+Agisci come knowledge engineer RDF. Devi trasformare descrizioni testuali brevi in triple Turtle minimali, usando ArCo dove possibile e una piccola estensione locale quando il vocabolario ArCo non basta.
+
+PREFISSI DA USARE
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix dcterms: &lt;http://purl.org/dc/terms/&gt; .
+@prefix l0: &lt;https://w3id.org/italia/onto/l0/&gt; .
+@prefix cis: &lt;http://dati.beniculturali.it/cis/&gt; .
+@prefix arco: &lt;https://w3id.org/arco/ontology/arco/&gt; .
+@prefix a-cd: &lt;https://w3id.org/arco/ontology/context-description/&gt; .
+@prefix domus: &lt;https://massimilianoricchiuti.github.io/gepid-domus-chirurgo/resource/&gt; .
+@prefix domus-onto: &lt;https://massimilianoricchiuti.github.io/gepid-domus-chirurgo/ontology/&gt; .
+
+ESEMPIO 1
+Input: &quot;Il bene archeologico X proviene dal sito Y, ma nel KG la provenienza è presente solo come testo libero.&quot;
+Output:
+&lt;https://example.org/resource/X&gt; domus-onto:hasArchaeologicalProvenanceSite &lt;https://example.org/resource/Y&gt; .
+# Commento: relazione locale proposta per rendere navigabile una provenienza già attestata testualmente.
+
+ESEMPIO 2
+Input: &quot;Un sito archeologico è connesso narrativamente a una figura storica non presente nel KG.&quot;
+Output:
+&lt;https://example.org/resource/SiteY&gt; domus-onto:hasAssociatedFigure domus:FiguraStoricaZ .
+domus:FiguraStoricaZ a domus-onto:HistoricalFigure ;
+  rdfs:label &quot;Figura storica Z&quot;@it .
+# Commento: la figura è creata nel namespace locale; non si inventa un URI ArCo.
+
+ESEMPIO 3
+Input: &quot;Un insieme di reperti è noto come gruppo unitario, ma i singoli reperti non sono enumerati nel KG.&quot;
+Output:
+&lt;https://example.org/resource/SiteY&gt; domus-onto:hasFindGroup domus:GruppoReperti .
+domus:GruppoReperti a domus-onto:FindGroup ;
+  rdfs:label &quot;gruppo di reperti&quot;@it .
+# Commento: si modella il gruppo, non i singoli oggetti non verificati.
+
+COMPITO REALE
+Trasforma in Turtle il seguente caso:
+- Il sito ArCo https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8 rappresenta la Domus del Chirurgo.
+- Il bene https://w3id.org/arco/resource/ArchaeologicalProperty/0800675608 contiene nel campo historicalInformation un riferimento testuale alla Domus.
+- Il gap riguarda il mancato collegamento RDF esplicito tra bene e sito, e la mancata rappresentazione come risorse RDF di Eutyches, del corredo di strumenti chirurgici e del tema della chirurgia romana.
+
+VINCOLI
+- Produci Turtle valido.
+- Se introduci proprietà o classi locali, dichiarale con rdfs:label, rdfs:comment, rdfs:domain e rdfs:range quando possibile.
+- Separa le triple in: accettate, suggerite, da verificare.
+- Non usare literal come oggetto quando serve una risorsa.
+- Non dichiarare come certo ciò che è solo narrativo o da verificare.
+</code></pre></figure>
+
+      <details class="note" open>
+        <summary><strong>Output ChatGPT 5.5 extended — Prompt B</strong></summary>
+        <figure class="code"><figcaption>Risposta prodotta <span class="tag">ChatGPT</span></figcaption>
+<pre><code>@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix cis: &lt;http://dati.beniculturali.it/cis/&gt; .
+@prefix arco: &lt;https://w3id.org/arco/ontology/arco/&gt; .
+@prefix domus: &lt;https://massimilianoricchiuti.github.io/gepid-domus-chirurgo/resource/&gt; .
+@prefix domus-onto: &lt;https://massimilianoricchiuti.github.io/gepid-domus-chirurgo/ontology/&gt; .
+
+domus-onto:hasArchaeologicalProvenanceSite a rdf:Property ;
+  rdfs:label &quot;ha sito di provenienza archeologica&quot;@it ;
+  rdfs:domain arco:ArchaeologicalProperty ;
+  rdfs:range cis:Site .
+
+domus-onto:hasAssociatedFigure a rdf:Property ;
+  rdfs:label &quot;ha figura associata&quot;@it ;
+  rdfs:domain cis:Site ;
+  rdfs:range domus-onto:HistoricalFigure .
+
+domus-onto:hasFindGroup a rdf:Property ;
+  rdfs:label &quot;ha gruppo di reperti&quot;@it ;
+  rdfs:domain cis:Site ;
+  rdfs:range domus-onto:FindGroup .
+
+&lt;https://w3id.org/arco/resource/ArchaeologicalProperty/0800675608&gt;
+  domus-onto:hasArchaeologicalProvenanceSite
+    &lt;https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8&gt; .
+
+&lt;https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8&gt;
+  domus-onto:hasAssociatedFigure domus:Eutyches ;
+  domus-onto:hasFindGroup domus:CorredoChirurgico ;
+  domus-onto:hasAssociatedTheme domus:ChirurgiaRomana .
+
+domus:Eutyches a domus-onto:HistoricalFigure ;
+  rdfs:label &quot;Eutyches&quot;@it .
+
+domus:CorredoChirurgico a domus-onto:FindGroup ;
+  rdfs:label &quot;corredo di strumenti chirurgici&quot;@it .</code></pre></figure>
+      </details>
+
+      <details class="note" open>
+        <summary><strong>Output Gemini 3.5 extended — Prompt B</strong></summary>
+        <figure class="code"><figcaption>Risposta prodotta <span class="tag">Gemini</span></figcaption>
+<pre><code>@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix owl: &lt;http://www.w3.org/2002/07/owl#&gt; .
+@prefix dcterms: &lt;http://purl.org/dc/terms/&gt; .
+@prefix l0: &lt;https://w3id.org/italia/onto/l0/&gt; .
+@prefix cis: &lt;http://dati.beniculturali.it/cis/&gt; .
+@prefix arco: &lt;https://w3id.org/arco/ontology/arco/&gt; .
+@prefix a-cd: &lt;https://w3id.org/arco/ontology/context-description/&gt; .
+@prefix domus: &lt;https://massimilianoricchiuti.github.io/gepid-domus-chirurgo/resource/&gt; .
+@prefix domus-onto: &lt;https://massimilianoricchiuti.github.io/gepid-domus-chirurgo/ontology/&gt; .
+
+domus-onto:HistoricalFigure a rdfs:Class ;
+  rdfs:label &quot;figura storica&quot;@it ;
+  rdfs:subClassOf l0:Agent .
+
+domus-onto:FindGroup a rdfs:Class ;
+  rdfs:label &quot;gruppo di reperti&quot;@it ;
+  rdfs:subClassOf a-cd:Subject .
+
+domus-onto:EnrichmentAssertion a rdfs:Class ;
+  rdfs:label &quot;asserzione di arricchimento&quot;@it .
+
+domus-onto:hasArchaeologicalProvenanceSite a rdf:Property ;
+  rdfs:domain arco:ArchaeologicalProperty ;
+  rdfs:range cis:Site ;
+  rdfs:subPropertyOf dcterms:spatial .
+
+&lt;https://w3id.org/arco/resource/ArchaeologicalProperty/0800675608&gt;
+  domus-onto:hasArchaeologicalProvenanceSite
+    &lt;https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8&gt; .
+
+domus:assertion-0800675608-provenance a domus-onto:EnrichmentAssertion ;
+  rdf:subject &lt;https://w3id.org/arco/resource/ArchaeologicalProperty/0800675608&gt; ;
+  rdf:predicate domus-onto:hasArchaeologicalProvenanceSite ;
+  rdf:object &lt;https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8&gt; ;
+  domus-onto:confidenceLevel &quot;alta&quot;@it ;
+  domus-onto:verificationStatus &quot;accettata nel progetto&quot;@it .
+
+&lt;https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8&gt;
+  a-cd:hasSubject domus:RomanSurgery, domus:RomanMedicine ;
+  domus-onto:hasFindGroup domus:SurgicalInstrumentarium ;
+  owl:sameAs &lt;https://www.wikidata.org/entity/Q3713399&gt; .</code></pre></figure>
+      </details>
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>Criterio</th><th>ChatGPT 5.5 extended</th><th>Gemini 3.5 extended</th></tr></thead>
+        <tbody>
+          <tr><td>Validità Turtle</td><td>Output minimale, lineare e facilmente controllabile.</td><td>Output più articolato, con sottoclassi, sottoproprietà e metadati.</td></tr>
+<tr><td>Vocabolario</td><td>Prevale il namespace locale domus-onto.</td><td>Integra l0, a-cd, dcterms e owl.</td></tr>
+<tr><td>Utilità</td><td>Buona base per evitare sovra-asserzioni.</td><td>Molto utile per documentare confidenza, evidenza e verifica.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><strong>Decisione progettuale.</strong> Il Turtle finale combina la parsimonia di ChatGPT con la metadocumentazione proposta da Gemini. Le entità non presenti in ArCo restano nel namespace locale.</div>
+    </section>
+    <section>
+      <h2><span class="num">05</span>Prompt C — Chain-of-Thought controllato</h2>
+      <hr class="rule">
+      <p>Il terzo prompt controlla il ragionamento senza esporre un ragionamento prolisso. L'output richiesto è composto da gap, classi, proprietà, triple, rischi e controlli SPARQL.</p>
+      <figure class="code"><figcaption>prompts/prompt-c-chain-of-thought-controllato.txt <span class="tag">Chain-of-Thought controllato</span></figcaption>
+<pre><code>RUOLO
+Agisci come revisore RDF e knowledge engineer per un progetto universitario su ArCo e Domus del Chirurgo.
+
+COMPITO
+Valuta come colmare il gap rilevato dalle query SPARQL. Esegui internamente un&#x27;analisi per passaggi, ma NON mostrare un ragionamento esteso. Restituisci solo un output finale sintetico, controllabile e difendibile.
+
+DATI DI PARTENZA
+- Sito: https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8
+- Bene ispezionato: https://w3id.org/arco/resource/ArchaeologicalProperty/0800675608
+- Catena ArCo osservata: bene → a-loc:hasTimeIndexedTypedLocation → TimeIndexedTypedLocation → a-loc:atSite → Site
+- Gap: provenienza e narrazione sono in parte testuali; Eutyches e corredo chirurgico non risultano come risorse RDF nel KG interrogato.
+
+OUTPUT RICHIESTO
+1. Analisi sintetica del gap in massimo 6 righe.
+2. Classi scelte e perché.
+3. Proprietà scelte e perché.
+4. Triple Turtle proposte.
+5. Motivazione breve per ciascun gruppo di triple.
+6. Rischi di errore.
+7. Controlli SPARQL necessari prima dell&#x27;eventuale inserimento.
+
+REGOLE
+- Non inventare risorse ArCo.
+- Usa un namespace locale per nuove entità.
+- Se una proprietà ArCo non è semanticamente sicura, crea una proprietà locale e dichiarala come estensione RDFS minima.
+- Preferisci triple prudenti e verificabili.
+</code></pre></figure>
+
+      <details class="note" open>
+        <summary><strong>Output ChatGPT 5.5 extended — Prompt C</strong></summary>
+        <figure class="code"><figcaption>Risposta prodotta <span class="tag">ChatGPT</span></figcaption>
+<pre><code>Analisi sintetica del gap:
+Il nodo ArCo del sito della Domus del Chirurgo è semanticamente povero. Il bene 0800675608 contiene un riferimento testuale alla Domus, ma la relazione non è pienamente navigabile come tripla RDF esplicita. La catena di localizzazione consente di raggiungere il sito, ma non rappresenta la dimensione narrativa e storico-archeologica. Eutyches, corredo chirurgico e chirurgia romana non risultano risorse RDF pertinenti nel KG interrogato.
+
+Classi scelte:
+- domus-onto:HistoricalFigure per modellare Eutyches senza inventare una risorsa ArCo;
+- domus-onto:FindGroup per rappresentare il corredo come gruppo unitario;
+- domus-onto:CulturalTheme per rappresentare la chirurgia romana come tema culturale.
+
+Proprietà scelte:
+- domus-onto:hasArchaeologicalProvenanceSite per rendere navigabile il collegamento bene-sito;
+- domus-onto:hasAssociatedFigure per collegare il sito a una figura candidata;
+- domus-onto:hasFindGroup per collegare il sito al gruppo di reperti;
+- domus-onto:hasAssociatedTheme per collegare il sito al tema culturale.
+
+Rischi:
+- duplicare relazioni già presenti in ArCo;
+- usare cis:Site senza verificare il tipo effettivo;
+- rendere certa una relazione narrativa;
+- creare entità troppo granulari per gli strumenti.</code></pre></figure>
+      </details>
+
+      <details class="note" open>
+        <summary><strong>Output Gemini 3.5 extended — Prompt C</strong></summary>
+        <figure class="code"><figcaption>Risposta prodotta <span class="tag">Gemini</span></figcaption>
+<pre><code>Analisi sintetica del gap:
+Il KG ArCo presenta un deficit relazionale e narrativo sulla Domus del Chirurgo. Il bene 0800675608 contiene un riferimento testuale nel campo a-cd:historicalInformation, ma manca una relazione RDF navigabile che colleghi formalmente bene e sito. Inoltre, Eutyches, l&#x27;insieme dello strumentario chirurgico e i temi della medicina romana risultano assenti come risorse RDF.
+
+Classi scelte:
+- domus-onto:HistoricalFigure, sottoclasse di l0:Agent, per figure storiche menzionate nelle fonti;
+- domus-onto:FindGroup, sottoclasse di a-cd:Subject, per il corredo chirurgico come entità collettiva;
+- domus-onto:EnrichmentAssertion per documentare provenienza, livello di confidenza e stato di verifica.
+
+Proprietà scelte:
+- domus-onto:hasArchaeologicalProvenanceSite, sottoproprietà di dcterms:spatial;
+- domus-onto:hasAssociatedFigure per collegare il sito a una figura storica;
+- domus-onto:hasFindGroup per collegare il sito a un gruppo descrittivo di reperti;
+- domus-onto:evidence, domus-onto:confidenceLevel, domus-onto:verificationStatus per qualificare le asserzioni.
+
+Rischi:
+- allucinazione lessicale dovuta a ricerche per stringa;
+- sovra-attestazione di ipotesi storiografiche o narrative.</code></pre></figure>
+      </details>
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>Criterio</th><th>ChatGPT 5.5 extended</th><th>Gemini 3.5 extended</th></tr></thead>
+        <tbody>
+          <tr><td>Formulazione del gap</td><td>Precisa e sobria: povertà relazionale e narrativa.</td><td>Efficace: deficit string-to-URI e assenza di risorse narrative.</td></tr>
+<tr><td>Scelte ontologiche</td><td>Classi locali semplici: HistoricalFigure, FindGroup, CulturalTheme.</td><td>Aggiunge EnrichmentAssertion e proprietà per evidenza/confidenza/verifica.</td></tr>
+<tr><td>Controlli</td><td>Insiste su duplicazioni, tipo del sito e assenza di Eutyches.</td><td>Insiste su sovra-attestazione e allucinazione lessicale.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><strong>Decisione progettuale.</strong> La formulazione del gap resta quella più sobria. L'idea di EnrichmentAssertion viene integrata perché consente di rendere esplicita la natura progettuale e graduata delle nuove triple.</div>
+    </section>
+    <section>
+      <h2><span class="num">06</span>Prompt D — validazione</h2>
+      <hr class="rule">
+      <p>Il quarto prompt rilegge il Turtle come controllo indipendente. La validazione riguarda sintassi, prefissi, coerenza semantica, duplicazioni e livello di confidenza.</p>
+      <figure class="code"><figcaption>prompts/prompt-d-validazione.txt <span class="tag">validazione</span></figcaption>
+<pre><code>RUOLO
+Agisci come validatore RDF/Turtle e revisore semantico.
+
+INPUT
+Riceverai un blocco Turtle proposto per arricchire un knowledge graph ArCo sulla Domus del Chirurgo.
+
+COMPITO
+Controlla:
+1. sintassi Turtle;
+2. prefissi dichiarati e usati;
+3. struttura soggetto-predicato-oggetto;
+4. eventuali literal usati dove servirebbe una risorsa;
+5. coerenza semantica rispetto ad ArCo, RDFS, CIS e l0;
+6. duplicazioni plausibili rispetto alle triple già osservate in ArCo;
+7. livello di confidenza per ogni gruppo di triple.
+
+OUTPUT RICHIESTO
+Restituisci una tabella con colonne:
+- Tripla o gruppo di triple;
+- Stato: accettare / correggere / scartare / verificare;
+- Motivo;
+- Correzione proposta;
+- Query ASK o SELECT consigliata.
+
+VINCOLI
+- Non aggiungere nuove triple non richieste.
+- Non cambiare i namespace senza motivazione.
+- Se non puoi verificare una cosa, scrivi &quot;da verificare&quot;.
+</code></pre></figure>
+
+      <details class="note" open>
+        <summary><strong>Output ChatGPT 5.5 extended — Prompt D</strong></summary>
+        <figure class="code"><figcaption>Risposta prodotta <span class="tag">ChatGPT</span></figcaption>
+<pre><code>Esito della validazione:
+- sintassi Turtle valida; parsing completato con 39 triple nell&#x27;estratto valutato;
+- prefissi formalmente corretti;
+- literal usati correttamente per rdfs:label e rdfs:comment;
+- proprietà locali accettabili se dichiarate nel namespace domus-onto.
+
+Stati proposti:
+- proprietà locali e classi locali: accettare;
+- collegamento bene 0800675608 → sito Domus: verificare prima eventuali duplicazioni in ArCo;
+- domus:Eutyches: verificare, perché non trovato come risorsa ArCo;
+- domus:CorredoChirurgico: accettabile come entità locale candidata, ma da mantenere nel blocco da verificare;
+- domus:ChirurgiaRomana: accettabile come tema locale candidato.
+
+Query consigliate:
+ASK { &lt;https://w3id.org/arco/resource/ArchaeologicalProperty/0800675608&gt; ?p &lt;https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8&gt; . }
+SELECT ?s ?label WHERE { ?s rdfs:label ?label . FILTER(CONTAINS(LCASE(STR(?label)), &quot;eutyches&quot;)) }
+SELECT ?type WHERE { &lt;https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8&gt; a ?type . }</code></pre></figure>
+      </details>
+
+      <details class="note" open>
+        <summary><strong>Output Gemini 3.5 extended — Prompt D</strong></summary>
+        <figure class="code"><figcaption>Risposta prodotta <span class="tag">Gemini</span></figcaption>
+<pre><code>Esito della validazione:
+- dichiarazioni di classi e proprietà locali: accettare;
+- collegamento bene-sito tramite domus-onto:hasArchaeologicalProvenanceSite: accettare nel progetto come soluzione al gap string-to-URI;
+- metadocumentazione domus:assertion-0800675608-provenance: utile per giustificare evidenza e confidenza;
+- allineamento owl:sameAs con Wikidata: accettabile come proposta di interoperabilità, da controllare sull&#x27;entità esterna;
+- inclusione del gruppo strumenti: accettabile come FindGroup con confidenza media;
+- associazione di Eutyches: verificare, perché l&#x27;agente non è censito formalmente nel KG nazionale.
+
+Correzioni e controlli suggeriti:
+- mantenere Eutyches con verificationStatus da verificare;
+- integrare in futuro un URI ufficiale se ICCD o altra fonte autorevole produrrà un authority record;
+- usare query ASK e SELECT per controllare tipo del sito, duplicazioni e presenza di label pertinenti.</code></pre></figure>
+      </details>
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>Criterio</th><th>ChatGPT 5.5 extended</th><th>Gemini 3.5 extended</th></tr></thead>
+        <tbody>
+          <tr><td>Sintassi</td><td>Conferma Turtle valido nell'estratto valutato e segnala verifiche su range e duplicazioni.</td><td>Accetta la struttura locale e valorizza la metadocumentazione.</td></tr>
+<tr><td>Stato delle triple</td><td>Propone cautela su bene-sito, Eutyches, corredo e tema.</td><td>Accetta più decisamente bene-sito e gruppo strumenti; lascia Eutyches da verificare.</td></tr>
+<tr><td>Decisione finale</td><td>Maggiore cautela sulle asserzioni narrative.</td><td>Maggiore utilità per classificare confidenza e interoperabilità.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><strong>Decisione progettuale.</strong> La classificazione finale è graduata: collegamento bene-sito accettato nel progetto; temi e gruppo strumenti suggeriti; Eutyches e owl:sameAs da controllare prima di considerarli pienamente consolidati.</div>
+    </section>
+
+    <section>
+      <h2><span class="num">07</span>Triple RDF finali</h2>
+      <hr class="rule">
+      <p>Il file completo è <a href="rdf/domus_enrichment.ttl"><code>rdf/domus_enrichment.ttl</code></a>. La proposta finale unisce la linea prudente emersa nel Prompt A-D con la metadocumentazione di confidenza introdotta nel confronto con Gemini.</p>
+      <figure class="code"><figcaption>Estratto da rdf/domus_enrichment.ttl <span class="tag">Turtle</span></figcaption>
+<pre><code>@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix owl: &lt;http://www.w3.org/2002/07/owl#&gt; .
+@prefix dcterms: &lt;http://purl.org/dc/terms/&gt; .
+@prefix l0: &lt;https://w3id.org/italia/onto/l0/&gt; .
+@prefix cis: &lt;http://dati.beniculturali.it/cis/&gt; .
+@prefix arco: &lt;https://w3id.org/arco/ontology/arco/&gt; .
+@prefix a-cd: &lt;https://w3id.org/arco/ontology/context-description/&gt; .
+@prefix domus: &lt;https://massimilianoricchiuti.github.io/gepid-domus-chirurgo/resource/&gt; .
+@prefix domus-onto: &lt;https://massimilianoricchiuti.github.io/gepid-domus-chirurgo/ontology/&gt; .
+
+&lt;https://w3id.org/arco/resource/ArchaeologicalProperty/0800675608&gt;
+  domus-onto:hasArchaeologicalProvenanceSite
+  &lt;https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8&gt; .
+
+domus:assertion-0800675608-provenance a domus-onto:EnrichmentAssertion ;
+  rdf:subject &lt;https://w3id.org/arco/resource/ArchaeologicalProperty/0800675608&gt; ;
+  rdf:predicate domus-onto:hasArchaeologicalProvenanceSite ;
+  rdf:object &lt;https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8&gt; ;
+  domus-onto:confidenceLevel &quot;alta&quot;@it ;
+  domus-onto:verificationStatus &quot;accettata nel progetto&quot;@it .
+
+&lt;https://w3id.org/arco/resource/Site/341671000c872aa799b1e99ae08ca1e8&gt;
+  a-cd:hasSubject domus:RomanSurgery, domus:RomanMedicine ;
+  domus-onto:hasFindGroup domus:SurgicalInstrumentarium ;
+  domus-onto:hasAssociatedFigure domus:Eutyches ;
+  owl:sameAs &lt;https://www.wikidata.org/entity/Q3713399&gt; .
+
+domus:SurgicalInstrumentarium a domus-onto:FindGroup ;
+  rdfs:label &quot;corredo di strumenti chirurgici della Domus del Chirurgo&quot;@it ;
+  domus-onto:confidenceLevel &quot;media&quot;@it ;
+  domus-onto:verificationStatus &quot;suggerita: richiede riscontro catalografico puntuale sui singoli strumenti&quot;@it .
+
+domus:Eutyches a domus-onto:HistoricalFigure ;
+  rdfs:label &quot;Eutyches&quot;@it ;
+  domus-onto:confidenceLevel &quot;da verificare&quot;@it ;
+  domus-onto:verificationStatus &quot;non trovato come risorsa ArCo con le query eseguite; da verificare su catalogo, fonti museali o bibliografia&quot;@it .</code></pre></figure>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Gruppo di triple</th><th>Stato</th><th>Funzione</th></tr></thead>
+        <tbody>
+          <tr><td>Collegamento bene <code>0800675608</code> → sito Domus</td><td>Accettato nel progetto</td><td>Rende navigabile un riferimento testuale già emerso dall'analisi SPARQL.</td></tr>
+          <tr><td><code>RomanSurgery</code> e <code>RomanMedicine</code></td><td>Suggerite</td><td>Rappresentano temi culturali utili per l'interrogazione.</td></tr>
+          <tr><td><code>SurgicalInstrumentarium</code></td><td>Suggerito, da verificare</td><td>Rappresenta il corredo come gruppo di reperti, con confidenza media.</td></tr>
+          <tr><td><code>Eutyches</code></td><td>Da verificare</td><td>Figura rilevante nella narrazione, ma non trovata come risorsa ArCo pertinente.</td></tr>
+          <tr><td><code>owl:sameAs</code> con Wikidata</td><td>Da controllare</td><td>Allineamento utile per l'interoperabilità, da verificare sull'entità esterna.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section>
+      <h2><span class="num">08</span>Verifica finale</h2>
+      <hr class="rule">
+      <p>Il Turtle è stato validato localmente con RDFLib: il parser ha letto 113 triple. La verifica semantica è documentata con query SPARQL nella cartella <code>sparql-checks/</code>, dedicate a tipi RDF, duplicazioni, assenza di Eutyches, falsi positivi lessicali e allineamento Wikidata.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Controllo</th><th>File</th><th>Funzione</th></tr></thead>
+        <tbody>
+          <tr><td>Sintassi Turtle</td><td><code>rdf/validation-report.md</code></td><td>Controllo di leggibilità RDF.</td></tr>
+          <tr><td>Tipo RDF del sito</td><td><code>sparql-checks/check-site-types.rq</code></td><td>Compatibilità del range <code>cis:Site</code>.</td></tr>
+          <tr><td>Duplicazione bene-sito</td><td><code>sparql-checks/check-direct-provenance-0800675608.rq</code></td><td>Presenza di relazioni equivalenti in ArCo.</td></tr>
+          <tr><td>Presenza di Eutyches</td><td><code>sparql-checks/check-eutyches-absence.rq</code></td><td>Esistenza di risorse ArCo già pertinenti.</td></tr>
+          <tr><td>Falsi positivi sullo strumentario</td><td><code>sparql-checks/check-surgical-instruments-labels.rq</code></td><td>Controllo del rumore lessicale.</td></tr>
+          <tr><td>Allineamento Wikidata</td><td><code>sparql-checks/check-wikidata-sameas.rq</code></td><td>Controllo dell'allineamento esterno.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section>
+      <h2><span class="num">09</span>Confronto complessivo fra modelli</h2>
+      <hr class="rule">
+      <div class="table-wrap"><table>
+        <thead><tr><th>Criterio</th><th>ChatGPT 5.5 extended</th><th>Gemini 3.5 extended</th><th>Uso nel progetto</th></tr></thead>
+        <tbody>
+          <tr><td>Accuratezza</td><td>Maggiore cautela nella separazione fra fatto, inferenza e ipotesi.</td><td>Maggiore ampiezza narrativa e concettuale.</td><td>Base epistemica da ChatGPT; ampliamento selettivo da Gemini.</td></tr>
+          <tr><td>Aderenza ai vocabolari</td><td>Uso sobrio di estensioni locali.</td><td>Uso più ampio di <code>l0</code>, <code>a-cd</code>, <code>dcterms</code> e <code>owl</code>.</td><td>Combinazione controllata.</td></tr>
+          <tr><td>Turtle valido</td><td>Lineare e facilmente verificabile.</td><td>Più ricco, con necessità di normalizzazione.</td><td>File finale unico validato.</td></tr>
+          <tr><td>Rischio di allucinazione</td><td>Basso-medio.</td><td>Medio, per maggiore tendenza ad arricchire.</td><td>Metadati di confidenza e stato di verifica.</td></tr>
+          <tr><td>Completezza</td><td>Buona per il nucleo minimo del gap.</td><td>Alta per modellazione e metadocumentazione.</td><td>Arricchimento selettivo e graduato.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div><strong>Progetto GEPID</strong> · Università di Bologna<br>
+      <span class="small">Tutto il codice e il materiale sono pubblicati su <a href="#">GitHub</a>.</span></div>
+      <div class="small">Sito statico realizzato per GitHub Pages.</div>
+    </div>
+  </footer>
+  <script src="main.js"></script>
+</body>
+</html>
